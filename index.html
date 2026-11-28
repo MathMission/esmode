@@ -1,30 +1,916 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ESMODE · Bientôt!</title>
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F4F7F1; color: #1F2B22; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
-  main { max-width: 520px; margin: 24px; padding: 40px 32px; background: #fff; border-radius: 20px; box-shadow: 0 4px 24px rgba(47,107,63,.12); text-align: center; }
-  .feuille { font-size: 56px; line-height: 1; }
-  h1 { font-family: Georgia, serif; color: #2F6B3F; font-size: 44px; margin: 12px 0 4px; letter-spacing: 1px; }
-  .sous { color: #4A5A4E; margin: 0 0 24px; }
-  .bientot { display: inline-block; background: #2F6B3F; color: #fff; font-weight: 700; padding: 8px 18px; border-radius: 999px; margin-bottom: 20px; }
-  p { line-height: 1.55; }
-  .contact { font-size: 14px; color: #4A5A4E; margin-top: 28px; }
-  a { color: #2F6B3F; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESMODE · La friperie écolo</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Thème écolo par-dessus W3.CSS */
+    body { font-family: "Nunito", system-ui, sans-serif; background: #F6F8F3; color: #1E2B22; }
+    h1, h2, h3, .logo { font-family: "Fraunces", Georgia, serif; }
+    .w3-foret { background: #2F6B3F !important; color: #FFFFFF !important; }
+    .w3-sauge { background: #EAF3E6 !important; color: #1E2B22 !important; }
+    .w3-blue { background: #28607A !important; color: #FFFFFF !important; }
+    .w3-orange-esmode { background: #9C5A2A !important; color: #FFFFFF !important; }
+    .w3-text-foret { color: #2F6B3F !important; }
+    .w3-border-foret { border-color: #2F6B3F !important; }
+    .w3-bar .w3-button.actif { background: #FFFFFF !important; color: #2F6B3F !important; }
+    .photo { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #EAF3E6; }
+    .jetons { font-weight: 800; color: #2F6B3F; white-space: nowrap; }
+    .w3-button, .w3-input, .w3-select { min-height: 44px; }
+    code { background: #EAF3E6; padding: 2px 6px; border-radius: 4px; }
+    #chargement { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10; }
+    /* Impression : seulement la carte choisie */
+    @media print {
+      body.mode-impression * { visibility: hidden !important; }
+      body.mode-impression .imprimer-ceci, body.mode-impression .imprimer-ceci * { visibility: visible !important; }
+      body.mode-impression .imprimer-ceci { position: absolute; left: 0; top: 0; width: 100%; }
+      body.mode-impression .imprimer-ceci .pas-imprimer { display: none !important; }
+    }
+    .bandeau-demo { background: #FFF3CD; text-align: center; padding: 6px 12px; font-size: 14px; }
+  </style>
 </head>
 <body>
-<main>
-  <div class="feuille" aria-hidden="true">🌿</div>
-  <h1>ESMODE</h1>
-  <p class="sous">La friperie écolo de l'ESMO</p>
-  <span class="bientot">On ouvre bientôt!</span>
-  <p>Des vêtements donnés par la communauté ESMO, pour la communauté ESMO. On paie en jetons, pas en argent.</p>
-  <p>Garde ton coupon d'inscription : tu pourras t'en servir très bientôt.</p>
-  <p class="contact">Des questions? Écris à Mme Bernatchez : <a href="mailto:bernatcheza@csviamonde.ca">bernatcheza@csviamonde.ca</a></p>
-</main>
+
+  <div class="w3-sauge w3-center w3-small" style="padding: 6px 12px;"><b>Version bêta</b> : ESMODE en est à son tout premier lancement. Il se peut qu'il y ait quelques pépins. Merci de votre patience!</div>
+  <div class="bandeau-demo" id="bandeauDemo" style="display: none;">Mode démo : les données sont fictives et restent dans ton navigateur.</div>
+
+  <div class="w3-bar w3-foret w3-large">
+    <span class="w3-bar-item logo"><b>ESMODE</b> <span class="w3-tag w3-round w3-white w3-small" style="color: #2F6B3F; font-family: Nunito, sans-serif; font-weight: 800; vertical-align: middle;">BÊTA</span></span>
+    <button class="w3-bar-item w3-button actif" data-onglet="boutique">Boutique</button>
+    <button class="w3-bar-item w3-button" data-onglet="carte">Ma carte</button>
+    <button class="w3-bar-item w3-button" data-onglet="reservations">Mes réservations</button>
+    <button class="w3-bar-item w3-button" data-onglet="equipe">Équipe</button>
+    <button class="w3-bar-item w3-button" data-onglet="infos">Comment ça marche</button>
+  </div>
+
+  <div class="w3-content" style="max-width: 1100px;">
+
+    <!-- ===== BOUTIQUE ===== -->
+    <section id="boutique" class="onglet w3-container w3-padding-24">
+      <h1 class="w3-text-foret" style="margin: 0;">La friperie écolo de l'ESMO</h1>
+      <p style="margin-top: 4px;">Des vêtements donnés par la communauté ESMO, pour la communauté ESMO : élèves et familles. On paie en jetons, pas en argent.</p>
+      <div class="w3-row-padding" style="margin: 0 -8px;">
+        <div class="w3-quarter"><label for="filtreRayon">Rayon</label>
+          <select class="w3-select w3-border w3-round" id="filtreRayon"><option value="">Tous</option><option>Jeunes</option><option>Adultes</option></select></div>
+        <div class="w3-quarter"><label for="filtreType">Type</label>
+          <select class="w3-select w3-border w3-round" id="filtreType"><option value="">Tous</option></select></div>
+        <div class="w3-quarter"><label for="filtreTaille">Taille</label>
+          <select class="w3-select w3-border w3-round" id="filtreTaille"><option value="">Toutes</option></select></div>
+        <div class="w3-quarter"><label style="display: block;">&nbsp;</label>
+          <label><input class="w3-check" type="checkbox" id="filtreDispo" checked> Seulement les disponibles</label></div>
+      </div>
+      <div class="w3-row-padding w3-margin-top" style="margin: 0 -8px;" id="catalogue"><p class="w3-container">Chargement de la boutique…</p></div>
+    </section>
+
+    <!-- ===== MA CARTE ===== -->
+    <section id="carte" class="onglet w3-container w3-padding-24" style="display: none;">
+      <h2 class="w3-text-foret">Ma carte ESMODE</h2>
+      <div class="w3-row-padding" style="margin: 0 -8px;">
+      <div class="w3-half w3-margin-bottom">
+      <div class="w3-card w3-white w3-round-large w3-padding-16 w3-container">
+        <h3 style="margin-top: 0;">Je m'inscris</h3>
+        <p style="margin-top: 0;">Pas encore de compte? Entre le <b>numéro d'inscription</b> de ton coupon. Il ne sert qu'une fois. Aucun nom demandé.</p>
+        <form id="formCreer">
+          <label for="numeroInscription">Numéro d'inscription</label>
+          <input class="w3-input w3-border w3-round" id="numeroInscription" placeholder="Ex. : K7QM-4TZP" autocomplete="off" autocapitalize="characters">
+          <button class="w3-button w3-foret w3-round w3-margin-top" type="submit">Créer mon compte</button>
+          <p class="w3-small" style="margin: 8px 0 0;"><b>Pas de numéro d'inscription?</b> Va voir Mme Bernatchez.</p>
+        </form>
+        <div id="infoCreer" class="w3-margin-top"></div>
+      </div>
+      </div>
+      <div class="w3-half w3-margin-bottom">
+      <div class="w3-card w3-white w3-round-large w3-padding-16 w3-container">
+        <h3 style="margin-top: 0;">Voir mon compte</h3>
+        <form id="formCarte">
+          <label for="codeCarte">Ton code de carte</label>
+          <input class="w3-input w3-border w3-round" id="codeCarte" placeholder="Ex. : FEUILLE-7453-ECORCE" autocomplete="off">
+          <button class="w3-button w3-foret w3-round w3-margin-top" type="submit">Voir mon compte</button>
+        </form>
+        <div id="infoCarte" class="w3-margin-top"></div>
+      </div>
+      </div>
+      </div>
+      <div class="w3-card w3-white w3-round-large w3-padding-16 w3-container w3-margin-top" style="max-width: 520px;">
+        <h3 style="margin-top: 0;">Carte compromise</h3>
+        <p style="margin-top: 0;">Quelqu'un a vu ton code? Entre ta <b>phrase de récupération</b> : l'ancien code sera désactivé tout de suite et tes jetons passeront sur un nouveau code.</p>
+        <form id="formPerdue">
+          <label for="phrasePerdue">Phrase de récupération</label>
+          <input class="w3-input w3-border w3-round" id="phrasePerdue" placeholder="Ex. : castor-pluie-mousse-42" autocomplete="off">
+          <button class="w3-button w3-foret w3-round w3-margin-top" type="submit">Désactiver mon ancien code</button>
+        </form>
+        <p style="margin-bottom: 0;"><button type="button" class="w3-button w3-small w3-border w3-round" id="btnToutPerdu">J'ai perdu mon code ET ma phrase</button></p>
+        <div id="infoToutPerdu" class="w3-panel w3-sauge w3-round-large w3-padding" style="display: none;">
+          <b>Pas de panique!</b> Va voir <b>Mme Bernatchez</b> : elle te donnera un nouveau numéro d'inscription pour te créer un nouveau compte.
+        </div>
+        <div id="infoPerdue" class="w3-margin-top"></div>
+      </div>
+    </section>
+
+    <!-- ===== MES RÉSERVATIONS ===== -->
+    <section id="reservations" class="onglet w3-container w3-padding-24" style="display: none;">
+      <h2 class="w3-text-foret">Mes réservations</h2>
+      <form id="formResa" class="w3-card w3-white w3-round-large w3-padding-16 w3-container" style="max-width: 520px;">
+        <label for="codeResa">Ton code de carte</label>
+        <input class="w3-input w3-border w3-round" id="codeResa" placeholder="Ex. : FEUILLE-7453-ECORCE" autocomplete="off">
+        <button class="w3-button w3-foret w3-round w3-margin-top" type="submit">Voir mes réservations</button>
+      </form>
+      <div id="listeResa" class="w3-margin-top"></div>
+    </section>
+
+    <!-- ===== ÉQUIPE ===== -->
+    <section id="equipe" class="onglet w3-container w3-padding-24" style="display: none;">
+      <h2 class="w3-text-foret">Coin de l'équipe</h2>
+      <form id="formMdp" class="w3-card w3-white w3-round-large w3-padding-16 w3-container" style="max-width: 420px;">
+        <label for="mdp">Mot de passe de l'équipe</label>
+        <input class="w3-input w3-border w3-round" id="mdp" type="password" autocomplete="off">
+        <button class="w3-button w3-foret w3-round w3-margin-top" type="submit">Entrer</button>
+        <p id="msgMdp"></p>
+      </form>
+
+      <div id="zoneEquipe" style="display: none;">
+        <h3>Réservations à préparer</h3>
+        <p><button type="button" class="w3-button w3-border w3-round" id="btnListeDirection">Imprimer la liste (facultatif)</button></p>
+        <div id="listeDirection" style="display: none;"></div>
+        <p>Prépare ces articles. Quand la personne vient les chercher, elle te montre son code (capture d'écran) : <b>tape-le ici et clique « Confirmer la remise » avant de donner l'article.</b> Jamais d'article remis sans passer par le site. </p>
+        <div id="listeReservations"></div>
+        <h3>À retirer</h3>
+        <p>Ces articles sont en boutique depuis plus de 6 semaines (ils n'apparaissent plus sur le site). Sors-les des bacs pour en faire don, puis clique « Retiré ».</p>
+        <div id="listeARetirer"></div>
+
+        <div class="w3-row-padding w3-margin-top" style="margin: 0 -8px;">
+          <div class="w3-half w3-margin-bottom">
+            <div class="w3-card w3-white w3-round-large w3-container w3-padding-16">
+              <h3 style="margin-top: 0;">Dépôt de vêtements : donner les jetons</h3>
+              <p class="w3-small">Donne les jetons tout de suite, sans photo. Les articles seront ajoutés à l'inventaire plus tard (« Nouvel article »).</p>
+              <label for="codeAjout">Code de la carte</label>
+              <input class="w3-input w3-border w3-round" id="codeAjout" autocomplete="off">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                <div style="flex: 1 1 140px;"><label for="nbOrdinaires">Vêtements (2 jetons)</label>
+                  <input class="w3-input w3-border w3-round" id="nbOrdinaires" type="number" min="0" max="50" value="0" inputmode="numeric"></div>
+                <div style="flex: 1 1 140px;"><label for="nbManteaux">Manteaux, chandails à capuchon (3 jetons)</label>
+                  <input class="w3-input w3-border w3-round" id="nbManteaux" type="number" min="0" max="50" value="0" inputmode="numeric"></div>
+              </div>
+              <p style="margin: 10px 0 0;">Total : <span class="jetons" id="totalAjout">0 jeton</span></p>
+              <input type="hidden" id="nbAjout" value="0">
+              <button class="w3-button w3-foret w3-round w3-margin-top" id="btnAjout">Donner les jetons</button>
+              <p id="msgAjout"></p>
+            </div>
+          </div>
+          <div class="w3-half w3-margin-bottom">
+            <form class="w3-card w3-white w3-round-large w3-container w3-padding-16" id="formArticle">
+              <h3 style="margin-top: 0;">Nouvel article</h3>
+              <p class="w3-small" style="margin-top: 0;">Le vêtement seul, à plat ou sur un cintre, sur un fond uni. Jamais une personne.</p>
+              <label for="artPhoto" class="w3-button w3-foret w3-round w3-block" style="padding: 16px; font-size: 18px;">1. Prendre la photo</label>
+              <input id="artPhoto" type="file" accept="image/*" capture="environment" style="position: absolute; left: -9999px;">
+              <img id="artApercu" alt="Aperçu de la photo" style="display: none; width: 140px; height: 140px; object-fit: cover; margin: 10px auto 0; border-radius: 10px;">
+              <p class="w3-small" style="margin: 14px 0 4px;"><b>2. Décris-le</b> (tout est déjà rempli, change seulement ce qui ne va pas)</p>
+              <div class="w3-row-padding" style="margin: 0 -8px;">
+                <div class="w3-half"><label for="artType">Type</label>
+                  <select class="w3-select w3-border w3-round" id="artType"><option>Haut</option><option>Chandail à capuchon</option><option>Bas</option><option>Manteau</option><option>Robe</option><option>Habit</option><option>Chaussures</option><option>Accessoire</option></select></div>
+                <div class="w3-half"><label for="artTaille">Taille</label>
+                  <select class="w3-select w3-border w3-round" id="artTaille">
+                    <option>Très petit (XS)</option><option>Petit (S)</option><option selected>Moyen (M)</option><option>Grand (L)</option>
+                    <option>Très grand (XL)</option><option>Très très grand (XXL)</option><option>Taille unique</option></select></div>
+              </div>
+              <div class="w3-row-padding" style="margin: 8px -8px 0;">
+                <div class="w3-half"><label for="artRayon">Rayon</label>
+                  <select class="w3-select w3-border w3-round" id="artRayon"><option>Jeunes</option><option>Adultes</option></select></div>
+                <div class="w3-half"><label for="artEtat">État</label>
+                  <select class="w3-select w3-border w3-round" id="artEtat"><option>Comme neuf</option><option selected>Très bon état</option><option>Bon état</option></select></div>
+              </div>
+              <div class="w3-row-padding" style="margin: 8px -8px 0;">
+                <div class="w3-half"><label for="artPrix">Prix (jetons)</label>
+                  <input class="w3-input w3-border w3-round" id="artPrix" type="number" min="2" max="10" value="2"></div>
+                <div class="w3-half"><label for="artNom">Nom (facultatif)</label>
+                  <input class="w3-input w3-border w3-round" id="artNom" placeholder="Ex. : Chandail gris"></div>
+              </div>
+              <button class="w3-button w3-foret w3-round w3-block w3-margin-top" type="submit" style="padding: 14px; font-size: 18px;">3. Mettre en boutique</button>
+              <p id="msgArticle"></p>
+            </form>
+            <div id="confirmArticle" class="w3-card w3-white w3-round-large w3-container w3-padding-16 w3-center" style="display: none;">
+              <p style="margin: 0;">Article ajouté! Son numéro :</p>
+              <p class="logo w3-text-foret" id="confNumero" style="font-size: 72px; line-height: 1; margin: 6px 0;"></p>
+              <img id="confPhoto" alt="" style="width: 110px; height: 110px; object-fit: cover; border-radius: 10px;">
+              <ol style="text-align: left; font-size: 17px; line-height: 1.6;">
+                <li>Écris <b id="confNum2"></b> au gros crayon sur un bout de <b>ruban-cache</b>.</li>
+                <li>Colle-le sur le vêtement (sur l'étiquette ou à l'intérieur du col).</li>
+                <li>Range-le dans le bac <b id="confBac"></b>.</li>
+              </ol>
+              <button type="button" class="w3-button w3-foret w3-round w3-block" id="btnAutreArticle" style="padding: 14px; font-size: 18px;">Ajouter un autre article</button>
+            </div>
+          </div>
+        </div>
+        <div class="w3-card w3-white w3-round-large w3-container w3-padding-16 w3-margin-bottom">
+          <h3 style="margin-top: 0;">Donner un nouveau numéro d'inscription</h3>
+          <p class="w3-small" style="margin-top: 0;">Pour quelqu'un qui n'a pas de numéro, ou qui a perdu son code ET sa phrase. Après son inscription, redonne-lui ses jetons avec « Ajouter des jetons » (l'ancienne carte ne peut pas être retrouvée : aucun nom n'est gardé).</p>
+          <div class="w3-row-padding" style="margin: 0 -8px;">
+            <div class="w3-half"><label for="nnType">Type</label>
+              <select class="w3-select w3-border w3-round" id="nnType"><option value="famille">Famille (élève ou parent)</option><option value="personnel">Personnel</option></select></div>
+            <div class="w3-half"><label style="display: block;">&nbsp;</label>
+              <button type="button" class="w3-button w3-foret w3-round w3-block" id="btnNouveauNumero">Créer un numéro</button></div>
+          </div>
+          <div id="infoNouveauNumero" class="w3-margin-top"></div>
+        </div>
+        <p class="w3-small" id="outilsDemo" style="display: none;">Démo seulement : <button class="w3-button w3-small w3-border w3-round" id="avancer">Avancer le temps de 24 h</button> <button class="w3-button w3-small w3-border w3-round" id="reinit">Remettre la démo à zéro</button></p>
+      </div>
+    </section>
+
+    <!-- ===== INFOS ===== -->
+    <section id="infos" class="onglet w3-container w3-padding-24" style="display: none;">
+      <h2 class="w3-text-foret">Comment ça marche</h2>
+      <div class="w3-row-padding" style="margin: 0 -8px;">
+        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>1. Inscris-toi</h3><p>L'équipe ESMODE ou Mme Bernatchez te donne un coupon. <b>Une carte par famille</b> : le parent ou l'élève s'inscrit, puis partage le code avec toute la famille. Va dans « Ma carte › Je m'inscris » et entre le <b>numéro d'inscription</b> de ton coupon (il ne sert qu'une fois). Tu reçois ta carte et une phrase de récupération : prends une capture d'écran des deux. Aucun nom demandé.</p></div></div>
+        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>2. Donne</h3><p>Le matin, apporte des vêtements propres et en bon état à Mme Bernatchez, au local 204, avec ton code. 1 vêtement = 2 jetons (3 pour un manteau ou un chandail à capuchon).</p></div></div>
+        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>3. Réserve</h3><p>Choisis un article (2 jetons, 3 pour un manteau ou un chandail à capuchon) et entre ton code. On te le garde pendant 2 jours d'école. Après 4 semaines en boutique, un article passe en solde : « Dernière chance »! Après 6 semaines, nous faisons don des articles restants.</p></div></div>
+        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>4. Récupère</h3><p>Va voir Mme Bernatchez d'ici la date indiquée (2 jours d'école) : elle te remettra ton article. Montre ton code (ta capture d'écran). Pour une carte famille, c'est l'élève de la famille qui vient avec le code. Pas venu à temps? L'article retourne en boutique.</p></div></div>
+      </div>
+      <div class="w3-panel w3-sauge w3-round-large w3-padding">
+        <b>Qui peut avoir une carte?</b> Toute la communauté ESMO : <b>une carte famille</b> (verte) par famille, partagée entre le parent, l'élève, les frères et sœurs, et une <b>carte personnel</b> (orange) pour le personnel de l'école. Il faut un numéro d'inscription remis par l'école (aux soirées pour les familles, ou par Mme Bernatchez). Toute la famille partage les mêmes jetons, et c'est l'élève de la famille à l'ESMO qui récupère les articles. Toutes les cartes commencent à 0 jeton.<br>
+        <b>Ta vie privée</b> : le site ne connaît aucun nom ni numéro étudiant. Seulement des codes et des jetons. Partage ton code seulement avec ta famille.<br>
+        <b>Quelqu'un a vu ton code?</b> « Ma carte › Carte compromise » : ta phrase de récupération désactive l'ancien code et te donne un nouveau code avec tous tes jetons.
+      </div>
+      <div class="w3-panel w3-border w3-border-foret w3-round-large w3-padding w3-white" id="codesDemo" style="display: none;">
+        <b>Codes de démo pour essayer :</b><br>
+        <code>DEMO-1111-FEUILLE</code> : 6 jetons, phrase <code>castor-pluie-mousse-42</code><br>
+        <code>DEMO-2222-SAPIN</code> : 2 jetons, pas encore activée (essaie l'activation!)<br>
+        <code>DEMO-3333-FAMILLE</code> : carte famille, 4 jetons<br>
+        Numéros d'inscription de démo : <code>FAMI-2026</code>, <code>FAMI-2027</code>, <code>ELEV-2026</code> (famille), <code>PERS-2026</code> (personnel)<br>
+        <code>DEMO-4444-PERSONNEL</code> : carte personnel, 3 jetons<br>
+        Mot de passe de l'équipe : <code>demo</code><br>
+        <a href="guide.html">Guide d'installation (pour l'enseignante)</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Pour nous joindre (en bas de toutes les pages) -->
+  <footer class="w3-container w3-padding-24 w3-center" style="border-top: 1px solid #D5E3D0; margin-top: 24px;">
+    <p style="margin: 0;"><b>Questions, commentaires, suggestions?</b> Écris-nous :
+      <a href="mailto:bernatcheza@csviamonde.ca" class="w3-text-foret" style="font-weight: 800;">bernatcheza@csviamonde.ca</a></p>
+    <p class="w3-small" style="margin: 4px 0 0;">ESMODE · La friperie écolo de l'ESMO · version bêta</p>
+  </footer>
+
+  <!-- Fenêtre de réservation -->
+  <div id="modal" class="w3-modal">
+    <div class="w3-modal-content w3-card-4 w3-round-large w3-animate-top" style="max-width: 440px;">
+      <header class="w3-container w3-foret w3-round-large"><h3 id="modalTitre"></h3></header>
+      <form class="w3-container w3-padding-16" id="formReserver">
+        <p id="modalTexte" style="margin-top: 0;"></p>
+        <label for="codeReserver">Ton code secret</label>
+        <input class="w3-input w3-border w3-round" id="codeReserver" autocomplete="off" required>
+        <p id="modalMessage"></p>
+        <button class="w3-button w3-foret w3-round" type="submit" id="btnReserver">Réserver</button>
+        <button class="w3-button w3-border w3-round" type="button" id="fermer">Fermer</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="chargement" class="w3-tag w3-round w3-foret w3-padding">Un instant…</div>
+
+  <script src="config.js"></script>
+  <script>
+  {
+    /* ================================================================
+       1. LA « PRISE » : on parle au vrai serveur (Apps Script) ou à la démo
+       ================================================================ */
+    const DEMO = typeof ESMODE_API === "undefined" || !ESMODE_API;
+
+    async function appelServeur(donnees) {
+      document.getElementById("chargement").style.display = "block";
+      try {
+        if (DEMO) return await demo(donnees);
+        // text/plain évite une étape de sécurité (« preflight ») qu'Apps Script ne gère pas
+        const rep = donnees
+          ? await fetch(ESMODE_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(donnees) })
+          : await fetch(ESMODE_API);
+        return await rep.json();
+      } catch (e) {
+        return { ok: false, msg: "Impossible de joindre le serveur. Vérifie ta connexion et réessaie." };
+      } finally {
+        document.getElementById("chargement").style.display = "none";
+      }
+    }
+
+    /* ================================================================
+       2. LE MODE DÉMO : imite le serveur avec des données dans le navigateur
+       ================================================================ */
+    const memoire = (function () {
+      try { localStorage.setItem("test", "1"); return localStorage; }
+      catch (e) { const m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); } }; }
+    })();
+    async function sha256(t) {
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+      return [...new Uint8Array(h)].map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+    function svgVetement(forme, couleur) {
+      const f = {
+        tshirt: '<path d="M70 40l-30 18 12 22 14-8v68h68V72l14 8 12-22-30-18c-6 10-16 14-30 14s-24-4-30-14z"/>',
+        capuchon: '<path d="M68 44l-30 20 12 24 12-8v64h76V80l12 8 12-24-30-20c0-14-12-24-32-24s-32 10-32 24z"/>',
+        pantalon: '<path d="M70 30h60l8 120h-28l-10-80-10 80H62z"/>',
+        manteau: '<path d="M68 34l-26 18 8 98h40V60l10 10 10-10v90h40l8-98-26-18-22 12h-20z"/>',
+        foulard: '<path d="M50 60c30-20 70-20 100 0l-10 16c-24-14-56-14-80 0zM120 74l20 70h-22l-14-62z"/>'
+      }[forme];
+      return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180"><rect width="200" height="180" fill="#EAF3E6"/><g fill="' + couleur + '">' + f + "</g></svg>");
+    }
+    const MOTS_PHRASE = ["castor", "pluie", "mousse", "hibou", "galet", "aurore", "erable", "sapin", "lichen", "colibri", "renard", "ourson", "abeille", "trefle", "saule", "cedre", "loutre", "orignal", "huard", "marmotte", "tortue", "luciole", "plume", "boussole"];
+    const MOTS_CODE = ["FEUILLE", "SAPIN", "ERABLE", "MOUSSE", "RIVIERE", "GRAINE", "LUNE", "SOLEIL", "NUAGE", "FOUGERE", "CEDRE", "BOULEAU"];
+    function hasard(l) { return l[Math.floor(Math.random() * l.length)]; }
+    const JOURS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+    function dateLimite(depuis) {   // 2 jours d'école plus tard, à 23 h 59 (la démo ne connaît pas les congés)
+      const d = new Date(depuis); let n = 0;
+      while (n < 2) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; }
+      d.setHours(23, 59, 59, 0); return d.getTime();
+    }
+    function dateFr(ms) { const d = new Date(ms); return JOURS_FR[d.getDay()] + " " + (d.getDate() === 1 ? "1er" : d.getDate()) + " " + MOIS_FR[d.getMonth()]; }
+
+    async function demoDepart() {
+      return {
+        decalage: 0,
+        // Numéros d'inscription à usage unique (la vraie liste est dans l'onglet « Inscriptions »)
+        inscriptions: { "ELEV-2026": { type: "eleve", utilise: 0 }, "ELEV-2027": { type: "eleve", utilise: 0 }, "FAMI-2026": { type: "famille", utilise: 0 }, "FAMI-2027": { type: "famille", utilise: 0 }, "PERS-2026": { type: "personnel", utilise: 0 } },
+        // type : eleve / famille / personnel. « lien » : pour une carte famille, le code de l'élève qui l'a créée.
+        cartes: {
+          "DEMO-1111-FEUILLE": { jetons: 6, statut: "active", empreinte: await sha256("castor-pluie-mousse-42"), type: "famille", lien: "", liaison: "", liaisonExp: 0 },
+          "DEMO-2222-SAPIN": { jetons: 2, statut: "active", empreinte: "", type: "famille", lien: "", liaison: "", liaisonExp: 0 },
+          "DEMO-3333-FAMILLE": { jetons: 4, statut: "active", empreinte: await sha256("hibou-galet-aurore-17"), type: "famille", lien: "", liaison: "", liaisonExp: 0 },
+          "DEMO-4444-PERSONNEL": { jetons: 3, statut: "active", empreinte: await sha256("plume-boussole-lac-31"), type: "personnel", lien: "", liaison: "", liaisonExp: 0 },
+          "DEMO-5555-FAMILLE": { jetons: 0, statut: "active", empreinte: "", type: "famille", lien: "", liaison: "", liaisonExp: 0 }
+        },
+        articles: [
+          ["T-shirt vert forêt", "Haut", "Moyen (M)", "Comme neuf", 2, svgVetement("tshirt", "#2F6B3F")],
+          ["Chandail à capuchon gris", "Haut", "Grand (L)", "Bon état", 3, svgVetement("capuchon", "#8A8F8C"), "Jeunes", 30],
+          ["Jean droit", "Bas", "Petit (S)", "Bon état", 2, svgVetement("pantalon", "#3E5C8A")],
+          ["Manteau d'hiver", "Manteau", "Moyen (M)", "Très bon état", 3, svgVetement("manteau", "#7A4E2D")],
+          ["Foulard tricoté", "Accessoire", "Taille unique", "Comme neuf", 2, svgVetement("foulard", "#C9853A"), "Jeunes", 45],
+          ["Pantalon cargo", "Bas", "Moyen (M)", "Bon état", 2, svgVetement("pantalon", "#6B7A4B")],
+          ["Manteau de laine", "Manteau", "Grand (L)", "Très bon état", 3, svgVetement("manteau", "#3B3F47"), "Adultes"],
+          ["Chemise en lin", "Haut", "Très grand (XL)", "Comme neuf", 2, svgVetement("tshirt", "#D9CBB0"), "Adultes", 29],
+          ["Pantalon habillé", "Bas", "Très très grand (XXL)", "Bon état", 2, svgVetement("pantalon", "#2B2D42"), "Adultes"]
+        ].map(function (a, i) { return { id: i + 1, nom: a[0], type: a[1], taille: a[2], etat: a[3], prix: a[4], photo: a[5], rayon: a[6] || "Jeunes", statut: "dispo", code: "", le: 0, ajoute: Date.now() - (a[7] || 3) * 86400000, prixInitial: null }; })
+      };
+    }
+    const ALPHA_LIAISON = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const MSG_ELEVE = function (date) { return "Va voir Mme Bernatchez d'ici le " + date + " : elle te remettra ton article. Montre ton code."; };
+    const MSG_FAMILLE = function (date) { return "À récupérer auprès de Mme Bernatchez d'ici le " + date + ", par l'élève de ta famille à l'ESMO, avec le code de la carte."; };
+    let D = null;
+    async function demo(r) {
+      if (!D) D = JSON.parse(memoire.getItem("esmode-demo-v11") || "null") || await demoDepart();
+      const now = Date.now() + D.decalage;
+      const garder = function () { memoire.setItem("esmode-demo-v11", JSON.stringify(D)); };
+      const SEMAINE = 7 * 86400000;
+      D.articles.forEach(function (a) {
+        if (a.statut === "reserve" && now > a.le) { a.statut = "dispo"; a.code = ""; }
+        if (a.statut !== "dispo") return;
+        const age = now - a.ajoute;
+        if (age > 6 * SEMAINE) { a.statut = "a-retirer"; return; }                                       // 6 semaines : à retirer
+        if (age > 4 * SEMAINE && a.prix > 1 && !a.prixInitial) { a.prixInitial = a.prix; a.prix = 1; }   // 4 semaines : 1 jeton
+      });
+      const carte = function (c) { c = String(c || "").trim().toUpperCase(); return D.cartes[c] && D.cartes[c].statut === "active" ? c : null; };
+      // Jetons partagés : une carte famille associée utilise le portefeuille de l'élève
+      const pf = function (c) { const k = D.cartes[c]; return k && k.type === "famille" && k.lien && D.cartes[k.lien] && D.cartes[k.lien].statut === "active" ? k.lien : c; };
+      const reserves = function (c) { return D.articles.filter(function (a) { return a.statut === "reserve" && (a.code === c || (D.cartes[a.code] && D.cartes[a.code].statut === "active" && D.cartes[a.code].lien === c)); }).reduce(function (s, a) { return s + a.prix; }, 0); };
+      const masquer = function (c) { return "••••-" + c.split("-")[1]; };
+      const nouvelleCarte = function () { let n; do { const a = hasard(MOTS_CODE); let b; do { b = hasard(MOTS_CODE); } while (b === a); n = a + "-" + (1000 + Math.floor(Math.random() * 9000)) + "-" + b; } while (D.cartes[n]); return n; };
+      const NON = function (msg) { return { ok: false, msg: msg }; };
+      let res;
+
+      if (!r) {
+        res = { ok: true, articles: D.articles.filter(function (a) { return a.statut !== "retire" && a.statut !== "a-retirer"; }).map(function (a) {
+          return { id: a.id, nom: a.nom, type: a.type, taille: a.taille, etat: a.etat, prix: a.prix, photo: a.photo, rayon: a.rayon || "Jeunes", prixInitial: a.prixInitial || null, statut: a.statut, jusqua: a.statut === "reserve" ? dateFr(a.le) : null };
+        }) };
+      }
+      else if (r.action === "solde") {
+        const c = carte(r.code);
+        if (!c) res = NON("Ce code n'existe pas. Vérifie la capture d'écran de ta carte.");
+        else {
+          const k = D.cartes[c];
+          res = { ok: true, type: k.type, activee: k.empreinte !== "", jetons: D.cartes[pf(c)].jetons, reserves: reserves(pf(c)),
+                  lienMasque: k.lien ? masquer(k.lien) : "",
+                  famillesLiees: Object.keys(D.cartes).filter(function (x) { return D.cartes[x].statut === "active" && D.cartes[x].lien === c; }).length,
+                  reservations: D.articles.filter(function (a) { return a.statut === "reserve" && a.code === c; }).map(function (a) { return { id: a.id, nom: a.nom, taille: a.taille, prix: a.prix, photo: a.photo, jusqua: dateFr(a.le) }; }),
+                  pourFamille: D.articles.filter(function (a) { return a.statut === "reserve" && D.cartes[a.code] && D.cartes[a.code].statut === "active" && D.cartes[a.code].lien === c; }).map(function (a) { return { id: a.id, nom: a.nom, taille: a.taille, prix: a.prix, photo: a.photo, jusqua: dateFr(a.le) }; }) };
+        }
+      }
+      else if (r.action === "creer") {   // inscription : numéro à usage unique
+        const n = String(r.numero || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const cle = Object.keys(D.inscriptions).find(function (k) { return k.replace(/[^A-Z0-9]/g, "") === n; });
+        if (!cle || n.length !== 8) res = NON("Ce numéro d'inscription n'existe pas. Vérifie ton coupon.");
+        else if (D.inscriptions[cle].utilise) res = NON("Ce numéro d'inscription a déjà été utilisé. Si ce n'est pas toi, va voir Mme Bernatchez.");
+        else {
+          const type = D.inscriptions[cle].type === "personnel" ? "personnel" : "famille";   // une seule carte par famille
+          D.inscriptions[cle].utilise = now;   // « brûlé » : on ne note pas quel compte il a créé
+          const phr = function () { return [hasard(MOTS_PHRASE), hasard(MOTS_PHRASE), hasard(MOTS_PHRASE)].join("-") + "-" + (10 + Math.floor(Math.random() * 90)); };
+          {
+            const c = nouvelleCarte(), p = phr();
+            D.cartes[c] = { jetons: 0, statut: "active", empreinte: await sha256(p), type: type, lien: "" };
+            res = { ok: true, type: type, code: c, phrase: p };
+          }
+        }
+      }
+      else if (r.action === "activer") {
+        const c = carte(r.code);
+        if (!c) res = NON("Code inconnu.");
+        else if (D.cartes[c].empreinte) res = NON("Cette carte est déjà activée.");
+        else {
+          const p = [hasard(MOTS_PHRASE), hasard(MOTS_PHRASE), hasard(MOTS_PHRASE)].join("-") + "-" + (10 + Math.floor(Math.random() * 90));
+          D.cartes[c].empreinte = await sha256(p);
+          res = { ok: true, phrase: p };
+        }
+      }
+      else if (r.action === "reserver") {
+        const c = carte(r.code), a = D.articles.find(function (x) { return x.id == r.id; });
+        if (!c) res = NON("Ce code n'existe pas. Vérifie la capture d'écran de ta carte.");
+        else if (!D.cartes[c].empreinte) res = NON("Ta carte n'est pas encore activée. Va dans « Ma carte » pour l'activer.");
+        else if (!a || a.statut !== "dispo") res = NON("Oups, cet article vient d'être réservé par quelqu'un d'autre.");
+        else {
+          const libres = D.cartes[pf(c)].jetons - reserves(pf(c));
+          if (libres < a.prix) res = NON("Il te manque des jetons : tu en as " + libres + " de libres, il en faut " + a.prix + ".");
+          else {
+            a.statut = "reserve"; a.code = c; a.le = dateLimite(now);
+            res = { ok: true, msg: "C'est réservé! " + (D.cartes[c].type === "famille" ? MSG_FAMILLE(dateFr(a.le)) : MSG_ELEVE(dateFr(a.le))) };
+          }
+        }
+      }
+      else if (r.action === "annuler") {
+        const c = carte(r.code), a = D.articles.find(function (x) { return x.id == r.id && x.code === c && x.statut === "reserve"; });
+        if (a) { a.statut = "dispo"; a.code = ""; res = { ok: true }; } else res = NON("Réservation introuvable.");
+      }
+      else if (r.action === "perdue") {
+        const e = await sha256(String(r.phrase || "").trim().toLowerCase().replace(/\s+/g, "-"));
+        const vieux = Object.keys(D.cartes).find(function (c) { return D.cartes[c].statut === "active" && D.cartes[c].empreinte === e; });
+        if (!vieux || !r.phrase) res = NON("Phrase introuvable. Vérifie l'orthographe (mots séparés par des tirets).");
+        else {
+          const n = nouvelleCarte(), k = D.cartes[vieux];
+          D.cartes[n] = { jetons: k.jetons, statut: "active", empreinte: e, type: k.type, lien: k.lien, liaison: "", liaisonExp: 0 };
+          D.cartes[vieux] = { jetons: 0, statut: "desactivee", empreinte: "", type: k.type, lien: "", liaison: "", liaisonExp: 0 };
+          D.articles.forEach(function (a) { if (a.code === vieux) a.code = n; });
+          Object.keys(D.cartes).forEach(function (x) { if (D.cartes[x].lien === vieux) D.cartes[x].lien = n; });   // les familles suivent le nouveau code
+          res = { ok: true, nouveauCode: n };
+        }
+      }
+      else if (r.action === "equipe") {
+        if (r.mdp !== "demo") res = NON("Mot de passe de l'équipe incorrect.");
+        else if (r.quoi === "liste") {
+          res = { ok: true, reservations: D.articles.filter(function (a) { return a.statut === "reserve"; }).map(function (a) {
+            const k = D.cartes[a.code];
+            return { id: a.id, nom: a.nom, taille: a.taille, photo: a.photo, prix: a.prix, carte: masquer(a.code), type: k.type, lienMasque: k.lien ? masquer(k.lien) : "", jusqua: dateFr(a.le) };
+          }), aRetirer: D.articles.filter(function (a) { return a.statut === "a-retirer"; }).map(function (a) { return { id: a.id, nom: a.nom, taille: a.taille, depuis: dateFr(a.ajoute) }; }) };
+        }
+        else if (r.quoi === "ramasser") {
+          const a = D.articles.find(function (x) { return x.id == r.id && x.statut === "reserve"; }), c = String(r.code || "").trim().toUpperCase();
+          // Toujours avec le code de la carte qui a réservé (la carte de la famille)
+          if (!a) res = NON("Réservation introuvable.");
+          else if (!c || c !== a.code) res = NON("Ce code ne correspond pas à la carte qui a réservé. Ne remets pas l'article.");
+          else { D.cartes[pf(a.code)].jetons -= a.prix; a.statut = "vendu"; a.code = ""; res = { ok: true, msg: "Ramassage confirmé." }; }
+        }
+        else if (r.quoi === "jetons") {
+          const c = carte(r.code), n = Number(r.n);
+          if (!c) res = NON("Code inconnu ou carte désactivée.");
+          else if (!(n > 0 && n <= 150)) res = NON("Entre un nombre de jetons entre 1 et 150.");
+          else { D.cartes[pf(c)].jetons += n; res = { ok: true, msg: n + " jeton(s) ajouté(s) à la carte " + masquer(pf(c)) + (pf(c) !== c ? " (jetons partagés avec la famille)." : ".") }; }
+        }
+        else if (r.quoi === "nouveauNumero") {
+          const type = r.type === "personnel" ? "personnel" : "famille";
+          const A2 = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let n;
+          do { n = ""; for (let k = 0; k < 8; k++) n += A2[Math.floor(Math.random() * A2.length)]; n = n.slice(0, 4) + "-" + n.slice(4); } while (D.inscriptions[n]);
+          D.inscriptions[n] = { type: type, utilise: 0 };
+          res = { ok: true, numero: n, type: type };
+        }
+        else if (r.quoi === "retirer") {
+          const a = D.articles.find(function (x) { return x.id == r.id; });
+          if (!a) res = NON("Article introuvable."); else { a.statut = "retire"; res = { ok: true, msg: "Article retiré." }; }
+        }
+        else if (r.quoi === "article") {
+          if (!r.nom || !(Number(r.prix) >= 2)) { res = NON("Il faut un nom et un prix d'au moins 2 jetons (pour permettre le prix « Dernière chance » à 1 jeton)."); garder(); return res; }
+          const id = Math.max(0, ...D.articles.map(function (a) { return a.id; })) + 1;
+          D.articles.push({ id: id, nom: r.nom, type: r.type, taille: r.taille, etat: r.etat, prix: Number(r.prix), photo: r.photo || "", rayon: r.rayon, statut: "dispo", code: "", le: 0, ajoute: now, prixInitial: null });
+          res = { ok: true, id: id, msg: "Article nº " + id + " ajouté à la boutique!" };
+        }
+        else if (r.quoi === "avancer") { D.decalage += 24 * 3600000; res = { ok: true }; }
+        else res = NON("Action d'équipe inconnue.");
+      }
+      else res = NON("Action inconnue.");
+      garder();
+      return res;
+    }
+
+    /* ================================================================
+       3. LE SITE
+       ================================================================ */
+    function echapper(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function pluriel(n, mot) { return n + " " + mot + (Math.abs(n) > 1 ? "s" : ""); }
+    function boite(type, html) { return '<div class="w3-panel ' + (type === "ok" ? "w3-sauge" : "w3-pale-red") + ' w3-round-large w3-padding">' + html + "</div>"; }
+
+    if (DEMO) {
+      document.getElementById("bandeauDemo").style.display = "block";
+      document.getElementById("codesDemo").style.display = "block";
+      document.getElementById("outilsDemo").style.display = "block";
+    }
+
+    // ---------- Boutique ----------
+    let tous = [];
+    async function chargerBoutique() {
+      const r = await appelServeur(null);
+      if (!r.ok) { document.getElementById("catalogue").innerHTML = '<div class="w3-container">' + boite("erreur", echapper(r.msg)) + "</div>"; return; }
+      tous = r.articles;
+      remplirFiltre("filtreType", tous.map(function (a) { return a.type; }));
+      remplirFiltre("filtreTaille", tous.map(function (a) { return a.taille; }));
+      afficherBoutique();
+    }
+    // Les tailles, de la plus petite à la plus grande
+    const ORDRE_TAILLES = ["Très petit (XS)", "Petit (S)", "Moyen (M)", "Grand (L)", "Très grand (XL)", "Très très grand (XXL)", "Taille unique"];
+    function rangTaille(t) { const i = ORDRE_TAILLES.indexOf(t); return i === -1 ? 99 : i; }
+    function remplirFiltre(id, valeurs) {
+      const s = document.getElementById(id), choisi = s.value, premier = s.options[0].outerHTML;
+      s.innerHTML = premier + [...new Set(valeurs)].filter(Boolean).sort(function (a, b) { return rangTaille(a) - rangTaille(b) || String(a).localeCompare(b); }).map(function (v) { return "<option>" + echapper(v) + "</option>"; }).join("");
+      s.value = choisi;
+    }
+    function afficherBoutique() {
+      const rayon = document.getElementById("filtreRayon").value, type = document.getElementById("filtreType").value, taille = document.getElementById("filtreTaille").value, dispo = document.getElementById("filtreDispo").checked;
+      const liste = tous.filter(function (a) { return (!rayon || a.rayon === rayon) && (!type || a.type === type) && (!taille || a.taille === taille) && (!dispo || a.statut === "dispo"); });
+      document.getElementById("catalogue").innerHTML = liste.length ? liste.map(function (a) {
+        let statut, bouton;
+        if (a.statut === "dispo") { statut = '<span class="w3-tag w3-round w3-sauge">Disponible</span>'; bouton = '<button class="w3-button w3-foret w3-round w3-block" data-reserver="' + echapper(a.id) + '">Réserver</button>'; }
+        else if (a.statut === "reserve") { statut = '<span class="w3-tag w3-round w3-amber">Réservé jusqu\'au ' + echapper(a.jusqua) + "</span>"; bouton = '<button class="w3-button w3-light-grey w3-round w3-block" disabled>Réservé</button>'; }
+        else { statut = '<span class="w3-tag w3-round w3-light-grey">Vendu</span>'; bouton = '<button class="w3-button w3-light-grey w3-round w3-block" disabled>Vendu</button>'; }
+        const photo = a.photo ? '<img class="photo" src="' + echapper(a.photo) + '" alt="' + echapper(a.nom) + '" loading="lazy">' : '<div class="photo"></div>';
+        return '<div class="w3-third w3-margin-bottom"><div class="w3-card w3-white w3-round-large" style="overflow: hidden;">' + photo +
+          '<div class="w3-container w3-padding"><div style="display: flex; justify-content: space-between; gap: 8px;"><b>' + echapper(a.nom) + '</b><span class="jetons">' + (a.prixInitial ? '<s class="w3-text-grey" style="font-weight: 500;">' + a.prixInitial + "</s> " : "") + pluriel(a.prix, "jeton") + "</span></div>" + (a.prixInitial ? '<span class="w3-tag w3-round w3-amber w3-small" style="margin-top: 4px;">En solde · Dernière chance</span>' : "") +
+           '<p class="w3-small" style="margin: 4px 0 10px;">nº ' + echapper(a.id) + " · " + echapper(a.rayon) + " · " + echapper(a.taille) + " · " + echapper(a.etat) + " · " + statut + "</p>" + bouton + "</div></div></div>";
+      }).join("") : '<div class="w3-container"><p>Aucun article pour ces filtres. Reviens bientôt, de nouveaux dons arrivent chaque semaine!</p></div>';
+    }
+    ["filtreRayon", "filtreType", "filtreTaille", "filtreDispo"].forEach(function (id) { document.getElementById(id).addEventListener("change", afficherBoutique); });
+
+    // ---------- Réserver ----------
+    let choisi = null;
+    document.getElementById("catalogue").addEventListener("click", function (e) {
+      const b = e.target.closest("[data-reserver]");
+      if (!b) return;
+      choisi = tous.find(function (a) { return String(a.id) === b.dataset.reserver; });
+      document.getElementById("modalTitre").textContent = choisi.nom;
+      document.getElementById("modalTexte").textContent = "Prix : " + pluriel(choisi.prix, "jeton") + ". Nous le garderons pendant 2 jours d'école : la date exacte s'affiche quand tu réserves.";
+      document.getElementById("modalMessage").textContent = "";
+      document.getElementById("codeReserver").value = "";
+      document.getElementById("btnReserver").style.display = "";
+      document.getElementById("modal").style.display = "block";
+      document.getElementById("codeReserver").focus();
+    });
+    document.getElementById("fermer").addEventListener("click", function () { document.getElementById("modal").style.display = "none"; });
+    document.getElementById("formReserver").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const r = await appelServeur({ action: "reserver", code: document.getElementById("codeReserver").value, id: choisi.id });
+      document.getElementById("modalMessage").innerHTML = r.ok ? "<b>" + echapper(r.msg) + "</b>" : echapper(r.msg);
+      if (r.ok) { document.getElementById("btnReserver").style.display = "none"; chargerBoutique(); }
+    });
+
+    // ---------- Ma carte ----------
+    const NOMS_TYPE = { eleve: ["w3-foret", "Carte élève"], famille: ["w3-foret", "Carte famille"], personnel: ["w3-orange-esmode", "Carte personnel"] };
+    function etiquetteType(t) { const x = NOMS_TYPE[t] || NOMS_TYPE.eleve; return '<span class="w3-tag w3-round ' + x[0] + '">' + x[1] + "</span>"; }
+    function blocPhrase(phrase) {
+      return '<p>Ta phrase de récupération :</p><p class="logo" style="font-size: 22px; word-break: break-all;">' + echapper(phrase) + '</p><p class="w3-small"><b>Prends-la en capture d\'écran ou écris-la à la maison!</b> La phrase ne sera plus jamais affichée. Elle sert seulement si tu perds ton code. Personne d\'autre ne la connaît, même pas l\'équipe ESMODE.</p>';
+    }
+
+    // ---------- La carte numérique : une image à garder dans ses photos ----------
+    const COULEURS_TYPE = { eleve: ["#2F6B3F", "#EAF3E6"], famille: ["#2F6B3F", "#EAF3E6"], personnel: ["#9C5A2A", "#F6EBE2"] };
+    if (!CanvasRenderingContext2D.prototype.roundRect) {   // vieux navigateurs : coins carrés
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+    }
+    function imageCarte(type, code) {
+      const [fonce, pale] = COULEURS_TYPE[type] || COULEURS_TYPE.eleve;
+      const c = document.createElement("canvas"); c.width = 1012; c.height = 638;   // format carte de crédit
+      const x = c.getContext("2d");
+      x.fillStyle = "#FFFFFF"; x.beginPath(); x.roundRect(0, 0, 1012, 638, 40); x.fill();
+      x.save(); x.clip();
+      x.fillStyle = pale; x.beginPath(); x.arc(930, 600, 260, 0, Math.PI * 2); x.fill();
+      x.fillStyle = fonce; x.fillRect(0, 0, 1012, 26);
+      x.restore();
+      // feuille
+      x.save(); x.translate(64, 70); x.scale(3.2, 3.2); x.fillStyle = fonce;
+      x.fill(new Path2D("M20 4C11 4 5 8.5 5 15c0 1.6.4 3 1 4.2C8 14 11.5 11 16 9.5 12 12 9 15 7.4 20.4 8.6 21.4 10.2 22 12 22c6 0 9-6 8-18z")); x.restore();
+      x.fillStyle = fonce; x.font = "bold 64px Georgia, serif"; x.fillText("ESMODE", 160, 125);
+      x.fillStyle = "#4A5A4E"; x.font = "28px Arial, sans-serif"; x.fillText("La friperie écolo de l'ESMO", 162, 165);
+      const libelle = { eleve: "CARTE ÉLÈVE", famille: "CARTE FAMILLE", personnel: "CARTE PERSONNEL" }[type] || "CARTE ÉLÈVE";
+      x.font = "bold 26px Arial, sans-serif"; const w = x.measureText(libelle).width + 44;
+      x.fillStyle = fonce; x.beginPath(); x.roundRect(64, 215, w, 50, 25); x.fill();
+      x.fillStyle = "#FFFFFF"; x.fillText(libelle, 86, 249);
+      x.fillStyle = "#4A5A4E"; x.font = "bold 24px Arial, sans-serif"; x.fillText("CODE SECRET", 64, 360);
+      x.fillStyle = pale; x.beginPath(); x.roundRect(64, 380, 884, 110, 20); x.fill();
+      x.fillStyle = "#1E2B22"; x.font = "bold 52px 'Courier New', monospace"; x.textAlign = "center"; x.fillText(code, 506, 452); x.textAlign = "left";
+      x.fillStyle = "#4A5A4E"; x.font = "24px Arial, sans-serif";
+      x.fillText(type === "personnel" ? "Montre cette carte pour récupérer tes articles. Ne la partage pas." : "Une carte par famille. Partage-la seulement avec ta famille.", 64, 560);
+      return c.toDataURL("image/png");
+    }
+    function blocImageCarte(type, code) {
+      const url = imageCarte(type, code);
+      return '<img src="' + url + '" alt="Ma carte ESMODE" style="width: 100%; max-width: 420px; display: block; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.15); margin: 8px 0;">';
+    }
+
+    // Une carte + son code, avec le bouton « imprimer » (pour qui n'a pas de téléphone)
+    let compteurCartes = 0;
+    function carteAvecCode(type, code) {
+      const id = "carte-" + (++compteurCartes);
+      return '<div id="' + id + '">' + blocImageCarte(type, code) +
+        '<p class="logo" style="font-size: 20px; word-break: break-all; margin: 6px 0;">' + echapper(code) + "</p>" +
+        '<p class="w3-small pas-imprimer" style="margin: 4px 0 8px;"><b>Prends une capture d\'écran</b> et montre-la sur ton téléphone. Pas de téléphone? Pas de problème : ' +
+        '<button type="button" class="w3-button w3-small w3-border w3-round" data-imprimer="' + id + '">Imprimer ma carte</button> et montre-la à l\'école.</p></div>';
+    }
+    function carteFamille(code) {
+      const id = "carte-" + (++compteurCartes);
+      return '<div id="' + id + '">' + blocImageCarte("famille", code) + '<p class="logo" style="font-size: 20px; word-break: break-all; margin: 6px 0;">' + echapper(code) + "</p>" +
+        '<p class="w3-small" style="margin: 4px 0 8px;"><b>Prenez une capture d\'écran</b> et utilisez ce code pour magasiner. Votre enfant n\'a pas de téléphone? ' +
+        '<button type="button" class="w3-button w3-small w3-border w3-round" data-imprimer="' + id + '">Imprimer la carte</button></p></div>';
+    }
+    document.addEventListener("click", function (e) {
+      const b = e.target.closest("[data-imprimer]");
+      if (!b) return;
+      const bloc = document.getElementById(b.dataset.imprimer);
+      bloc.classList.add("imprimer-ceci"); document.body.classList.add("mode-impression");
+      const fin = function () { bloc.classList.remove("imprimer-ceci"); document.body.classList.remove("mode-impression"); window.removeEventListener("afterprint", fin); };
+      window.addEventListener("afterprint", fin);
+      try { window.print(); } catch (err) { fin(); }
+      setTimeout(fin, 60000);
+    });
+
+    async function afficherCarte(code) {
+      const zone = document.getElementById("infoCarte");
+      const r = await appelServeur({ action: "solde", code: code });
+      if (!r.ok) { zone.innerHTML = boite("erreur", echapper(r.msg)); return; }
+
+      // Carte imprimée pas encore activée
+      if (!r.activee) {
+        zone.innerHTML = boite("ok", etiquetteType(r.type) + "<p><b>Active ta carte</b></p>" +
+          '<p class="w3-small">Le site va te donner une <b>phrase de récupération</b>. Elle sert seulement si tu perds ta carte.</p><button class="w3-button w3-foret w3-round" id="btnActiver">Activer ma carte</button><div id="zonePhrase"></div>');
+        document.getElementById("btnActiver").addEventListener("click", async function () {
+          const a = await appelServeur({ action: "activer", code: code });
+          if (!a.ok) { document.getElementById("zonePhrase").innerHTML = "<p>" + echapper(a.msg) + "</p>"; return; }
+          this.remove();
+          document.getElementById("zonePhrase").innerHTML = blocPhrase(a.phrase) + '<button class="w3-button w3-border w3-round" id="btnNotee">C\'est noté, voir mon compte</button>';
+          document.getElementById("btnNotee").addEventListener("click", function () { afficherCarte(code); });
+        });
+        return;
+      }
+
+      let extra = "";
+      if (r.type === "famille" || r.type === "eleve") extra = '<p class="w3-small">Une carte par famille : partagez ce code avec les membres de votre famille. Tout le monde partage les mêmes jetons, et c\'est l\'élève de la famille à l\'ESMO qui récupère les articles.</p>';
+      const libres = r.jetons - r.reserves;
+      zone.innerHTML = boite("ok", etiquetteType(r.type) +
+        '<div class="w3-row" style="margin: 10px 0;">' +
+          '<div class="w3-third w3-center"><p class="logo" style="font-size: 30px; margin: 0;">' + r.jetons + '</p><span class="w3-small">jeton(s) en tout</span></div>' +
+          '<div class="w3-third w3-center"><p class="logo" style="font-size: 30px; margin: 0;">' + r.reserves + '</p><span class="w3-small">réservé(s)</span></div>' +
+          '<div class="w3-third w3-center"><p class="logo w3-text-foret" style="font-size: 30px; margin: 0;">' + libres + '</p><span class="w3-small">disponible(s)</span></div>' +
+        "</div>" +
+        "<p>" + (r.reservations.length ? pluriel(r.reservations.length, "article") + " réservé(s). " : "Aucune réservation. ") +
+        '<button class="w3-button w3-small w3-border w3-round" id="btnVoirResa">Mes réservations</button></p>' + extra);
+      document.getElementById("btnVoirResa").addEventListener("click", function () {
+        document.getElementById("codeResa").value = String(code).trim().toUpperCase();
+        document.querySelector('[data-onglet="reservations"]').click();
+        afficherReservations(code);
+      });
+    }
+
+    // ---------- Mes réservations : avec la photo et la date limite ----------
+    async function afficherReservations(code) {
+      const zone = document.getElementById("listeResa");
+      const r = await appelServeur({ action: "solde", code: code });
+      if (!r.ok) { zone.innerHTML = boite("erreur", echapper(r.msg)); return; }
+      const pourFamille = r.pourFamille || [];
+      const carteResa = function (a, annulable) {
+        const photo = a.photo ? '<img class="photo" src="' + echapper(a.photo) + '" alt="' + echapper(a.nom) + '" loading="lazy">' : '<div class="photo"></div>';
+        return '<div class="w3-third w3-margin-bottom"><div class="w3-card w3-white w3-round-large" style="overflow: hidden;">' + photo +
+          '<div class="w3-container w3-padding"><div style="display: flex; justify-content: space-between; gap: 8px;"><b>' + echapper(a.nom) + '</b><span class="jetons">' + pluriel(a.prix, "jeton") + "</span></div>" +
+          '<p class="w3-small" style="margin: 4px 0;">nº ' + echapper(a.id) + " · " + echapper(a.taille) + "</p>" +
+          '<p style="margin: 6px 0 10px;"><span class="w3-tag w3-round w3-amber">À récupérer d\'ici le ' + echapper(a.jusqua) + "</span></p>" +
+          (annulable ? '<button class="w3-button w3-border w3-round w3-block" data-annuler="' + echapper(a.id) + '">Annuler la réservation</button>' : "") + "</div></div></div>";
+      };
+      const famille = r.type !== "personnel";
+      let html = "";
+      if (r.reservations.length) html += '<p>' + (famille ? "L'élève de ta famille à l'ESMO va voir Mme Bernatchez d'ici la date indiquée et montre le code de la carte : elle lui remettra les articles." : "Va voir Mme Bernatchez d'ici la date indiquée : elle te remettra tes articles. Montre ton code.") + "</p>" +
+        '<div class="w3-row-padding" style="margin: 0 -8px;">' + r.reservations.map(function (a) { return carteResa(a, true); }).join("") + "</div>";
+      if (pourFamille.length) html += '<h3 style="margin-top: 16px;">À récupérer pour ta famille</h3><p>Ta famille a réservé ces articles. Va voir Mme Bernatchez d\'ici la date indiquée et montre <b>ton</b> code : elle te les remettra.</p>' +
+        '<div class="w3-row-padding" style="margin: 0 -8px;">' + pourFamille.map(function (a) { return carteResa(a, false); }).join("") + "</div>";
+      if (!html) { zone.innerHTML = '<p class="w3-sauge w3-padding w3-round">Aucune réservation pour l\'instant. Va voir la boutique!</p>'; return; }
+      zone.innerHTML = html;
+      zone.querySelectorAll("[data-annuler]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          await appelServeur({ action: "annuler", code: code, id: b.dataset.annuler });
+          afficherReservations(code); chargerBoutique();
+        });
+      });
+    }
+    document.getElementById("formResa").addEventListener("submit", function (e) { e.preventDefault(); afficherReservations(document.getElementById("codeResa").value); });
+
+    // Inscription avec un numéro d'inscription
+    document.getElementById("formCreer").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const r = await appelServeur({ action: "creer", numero: document.getElementById("numeroInscription").value });
+      const zone = document.getElementById("infoCreer");
+      if (!r.ok) { zone.innerHTML = boite("erreur", echapper(r.msg)); return; }
+      this.style.display = "none";
+      if (r.type === "famille") {   // une seule carte par famille, à partager
+        zone.innerHTML = boite("ok", '<p><b>Bienvenue chez ESMODE!</b> Voici la carte de votre famille :</p>' + carteFamille(r.code) +
+          '<p><b>Partagez ce code avec les membres de votre famille et avec votre enfant.</b> Tout le monde magasine avec ce code et partage les mêmes jetons. C\'est l\'élève de la famille à l\'ESMO qui récupère les articles à l\'école, en montrant ce code.</p>' +
+          blocPhrase(r.phrase) + '<button class="w3-button w3-border w3-round" id="btnVoirNouvelle">C\'est noté, voir mon compte</button>');
+        document.getElementById("btnVoirNouvelle").addEventListener("click", function () { document.getElementById("codeCarte").value = r.code; afficherCarte(r.code); });
+        return;
+      }
+      zone.innerHTML = boite("ok", '<p><b>Bienvenue chez ESMODE!</b> Voici ta carte :</p>' + carteAvecCode(r.type, r.code) +
+        '<p class="w3-small">C\'est ce code que tu entres pour réserver et que tu montres pour récupérer tes articles. Garde-le pour toi.</p>' + blocPhrase(r.phrase) +
+        '<button class="w3-button w3-border w3-round" id="btnVoirNouvelle">C\'est noté, voir mon compte</button>');
+      document.getElementById("btnVoirNouvelle").addEventListener("click", function () {
+        document.getElementById("codeCarte").value = r.code; afficherCarte(r.code);
+      });
+    });
+
+
+    document.getElementById("btnToutPerdu").addEventListener("click", function () {
+      document.getElementById("infoToutPerdu").style.display = "block";
+    });
+    document.getElementById("formCarte").addEventListener("submit", function (e) { e.preventDefault(); afficherCarte(document.getElementById("codeCarte").value); });
+
+    document.getElementById("formPerdue").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const r = await appelServeur({ action: "perdue", phrase: document.getElementById("phrasePerdue").value });
+      const zone = document.getElementById("infoPerdue");
+      if (!r.ok) { zone.innerHTML = boite("erreur", echapper(r.msg)); return; }
+      document.getElementById("phrasePerdue").value = "";
+      zone.innerHTML = boite("ok", "<p>Ton ancienne carte est désactivée. Personne ne peut plus l'utiliser.</p><p>Ton nouveau code :</p><p class=\"logo\" style=\"font-size: 22px; word-break: break-all;\">" + echapper(r.nouveauCode) + "</p><p class=\"w3-small\">Prends une capture d'écran! C'est ton nouveau code pour réserver. Ta phrase de récupération reste la même.</p>");
+    });
+
+    // ---------- Équipe ----------
+    let mdp = "";
+    async function equipe(quoi, extra) { return appelServeur(Object.assign({ action: "equipe", mdp: mdp, quoi: quoi }, extra || {})); }
+    async function afficherEquipe() {
+      const r = await equipe("liste");
+      const zone = document.getElementById("listeReservations");
+      if (!r.ok) { zone.innerHTML = boite("erreur", echapper(r.msg)); return; }
+      derniereListe = r.reservations;
+      zone.innerHTML = r.reservations.length ? '<div class="w3-row-padding" style="margin: 0 -8px;">' + r.reservations.map(function (a) {
+        const debut = Math.floor((a.id - 1) / 50) * 50 + 1;
+        const photo = a.photo ? '<img src="' + echapper(a.photo) + '" alt="" style="width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none;">' : "";
+        return '<div class="w3-half w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding">' +
+          '<div style="display: flex; gap: 12px; align-items: flex-start;">' + photo + '<div style="min-width: 0;">' +
+            '<span class="w3-tag w3-round w3-foret" style="font-size: 18px;">nº ' + echapper(a.id) + '</span> <span class="w3-small">bac ' + debut + " à " + (debut + 49) + "</span><br>" +
+            "<b>" + echapper(a.nom) + "</b> · " + echapper(a.taille) + '<br><span class="jetons">' + pluriel(a.prix, "jeton") + "</span> · gardé jusqu'au " + echapper(a.jusqua) + "<br>" +
+            etiquetteType(a.type) + " " + echapper(a.carte) +
+          "</div></div>" +
+          '<div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;"><input class="w3-input w3-border w3-round" style="flex: 1 1 160px;" placeholder="Code complet" data-code="' + echapper(a.id) + '" aria-label="Code pour l\'article ' + echapper(a.id) + '">' +
+          '<button class="w3-button w3-foret w3-round" data-ramasser="' + echapper(a.id) + '">Confirmer la remise</button></div>' +
+          '<div class="w3-small" data-msg="' + echapper(a.id) + '"></div></div></div>';
+      }).join("") + "</div>" : '<p class="w3-sauge w3-padding w3-round">Aucune réservation en attente.</p>';
+      const zr = document.getElementById("listeARetirer");
+      zr.innerHTML = r.aRetirer && r.aRetirer.length ? '<ul class="w3-ul w3-white w3-round">' + r.aRetirer.map(function (a) {
+        return '<li><span class="w3-tag w3-round w3-foret">nº ' + echapper(a.id) + "</span> " + echapper(a.nom) + " · taille " + echapper(a.taille) + (a.depuis ? " · en boutique depuis le " + echapper(a.depuis) : "") +
+          ' <button class="w3-button w3-small w3-border w3-round" data-retirer="' + echapper(a.id) + '">Retiré</button></li>';
+      }).join("") + "</ul>" : '<p class="w3-sauge w3-padding w3-round">Rien à retirer pour l\'instant.</p>';
+      zr.querySelectorAll("[data-retirer]").forEach(function (b) {
+        b.addEventListener("click", async function () { await equipe("retirer", { id: b.dataset.retirer }); afficherEquipe(); });
+      });
+      zone.querySelectorAll("[data-ramasser]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          const id = b.dataset.ramasser;
+          const x = await equipe("ramasser", { id: id, code: zone.querySelector('[data-code="' + id + '"]').value });
+          if (!x.ok) { zone.querySelector('[data-msg="' + id + '"]').textContent = x.msg; return; }
+          afficherEquipe(); chargerBoutique();
+        });
+      });
+    }
+    // Liste imprimable (facultative) pour préparer les bacs. La remise se confirme TOUJOURS sur le site, avec le code.
+    let derniereListe = [];
+    document.getElementById("btnListeDirection").addEventListener("click", function () {
+      const z = document.getElementById("listeDirection");
+      if (!derniereListe.length) { z.style.display = "none"; return; }
+      const auj = dateFr(Date.now());
+      z.innerHTML = '<h2 style="margin: 0;">ESMODE · Articles à remettre</h2><p style="margin: 4px 0 10px;">' + auj.charAt(0).toUpperCase() + auj.slice(1) +
+        ". Pour préparer les bacs seulement. <b>Avant de remettre un article, entre toujours le code de la personne sur le site (onglet Équipe › Confirmer la remise).</b></p>" +
+        '<table class="w3-table w3-bordered" style="font-size: 15px;"><tr><th>nº</th><th>Article</th><th>Taille</th><th>Carte</th><th>Préparé</th></tr>' +
+        derniereListe.map(function (a) {
+          return "<tr><td><b>" + echapper(a.id) + "</b></td><td>" + echapper(a.nom) + "</td><td>" + echapper(a.taille) + "</td><td>" + echapper(a.carte) + '</td><td style="font-size: 22px;">☐</td></tr>';
+        }).join("") + "</table>";
+      z.style.display = "block";
+      z.classList.add("imprimer-ceci"); document.body.classList.add("mode-impression");
+      const fin = function () { z.classList.remove("imprimer-ceci"); document.body.classList.remove("mode-impression"); z.style.display = "none"; window.removeEventListener("afterprint", fin); };
+      window.addEventListener("afterprint", fin);
+      try { window.print(); } catch (err) { fin(); }
+      setTimeout(fin, 60000);
+    });
+
+    document.getElementById("btnNouveauNumero").addEventListener("click", async function () {
+      const r = await equipe("nouveauNumero", { type: document.getElementById("nnType").value });
+      const z = document.getElementById("infoNouveauNumero");
+      if (!r.ok) { z.innerHTML = boite("erreur", echapper(r.msg)); return; }
+      z.innerHTML = boite("ok", '<p style="margin: 0;">Nouveau numéro d\'inscription :</p><p class="logo" style="font-size: 34px; margin: 4px 0;">' + echapper(r.numero) +
+        '</p><p class="w3-small" style="margin: 0;">Écris-le sur un bout de papier pour la personne. Elle s\'inscrit dans « Ma carte › Je m\'inscris ». Il ne sert qu\'une fois.</p>');
+    });
+
+    document.getElementById("formMdp").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      mdp = document.getElementById("mdp").value;
+      const r = await equipe("liste");
+      if (!r.ok) { document.getElementById("msgMdp").textContent = r.msg; return; }
+      this.style.display = "none";
+      document.getElementById("zoneEquipe").style.display = "block";
+      afficherEquipe();
+    });
+    // Dépôt rapide : on compte les vêtements, le site calcule les jetons
+    function calculerDepot() {
+      const n = 2 * (Math.max(0, parseInt(document.getElementById("nbOrdinaires").value, 10) || 0)) + 3 * (Math.max(0, parseInt(document.getElementById("nbManteaux").value, 10) || 0));
+      document.getElementById("nbAjout").value = n;
+      document.getElementById("totalAjout").textContent = pluriel(n, "jeton");
+      return n;
+    }
+    ["nbOrdinaires", "nbManteaux"].forEach(function (id) { document.getElementById(id).addEventListener("input", calculerDepot); });
+    document.getElementById("btnAjout").addEventListener("click", async function () {
+      const n = calculerDepot();
+      if (!n) { document.getElementById("msgAjout").textContent = "Entre le nombre de vêtements."; return; }
+      const r = await equipe("jetons", { code: document.getElementById("codeAjout").value, n: n });
+      document.getElementById("msgAjout").textContent = r.msg;
+      if (r.ok) { document.getElementById("codeAjout").value = ""; document.getElementById("nbOrdinaires").value = 0; document.getElementById("nbManteaux").value = 0; calculerDepot(); }
+    });
+
+    // Photo : on la recadre en carré de 1000 px et on la compresse en JPEG avant l'envoi
+    let photoPrete = "";
+    document.getElementById("artPhoto").addEventListener("change", function () {
+      const fichier = this.files[0];
+      if (!fichier) return;
+      const img = new Image();
+      img.onload = function () {
+        const cote = Math.min(img.width, img.height), taille = Math.min(1000, cote);
+        const c = document.createElement("canvas"); c.width = c.height = taille;
+        c.getContext("2d").drawImage(img, (img.width - cote) / 2, (img.height - cote) / 2, cote, cote, 0, 0, taille, taille);
+        photoPrete = c.toDataURL("image/jpeg", 0.8);
+        const ap = document.getElementById("artApercu"); ap.src = photoPrete; ap.style.display = "block";
+        document.querySelector('label[for="artPhoto"]').textContent = "Reprendre la photo";
+        URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(fichier);
+    });
+    document.getElementById("formArticle").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const msg = document.getElementById("msgArticle");
+      if (!photoPrete) { msg.textContent = "Ajoute une photo d'abord."; return; }
+      const type = document.getElementById("artType").value, taille = document.getElementById("artTaille").value;
+      const nom = document.getElementById("artNom").value.trim() || (type + " · " + taille);   // nom automatique si vide
+      const r = await equipe("article", {
+        nom: nom, rayon: document.getElementById("artRayon").value, type: type, taille: taille,
+        etat: document.getElementById("artEtat").value, prix: document.getElementById("artPrix").value, photo: photoPrete
+      });
+      if (!r.ok) { msg.textContent = r.msg; return; }
+      // Grand écran de confirmation : le numéro à écrire sur le ruban-cache et le bac où le ranger
+      const debut = Math.floor((r.id - 1) / 50) * 50 + 1;
+      document.getElementById("confNumero").textContent = r.id;
+      document.getElementById("confNum2").textContent = r.id;
+      document.getElementById("confBac").textContent = debut + " à " + (debut + 49);
+      document.getElementById("confPhoto").src = photoPrete;
+      this.style.display = "none"; msg.textContent = "";
+      document.getElementById("confirmArticle").style.display = "block";
+      document.getElementById("confirmArticle").scrollIntoView({ block: "center" });
+      chargerBoutique();
+    });
+    document.getElementById("btnAutreArticle").addEventListener("click", function () {
+      const f = document.getElementById("formArticle");
+      f.reset(); photoPrete = ""; document.getElementById("artApercu").style.display = "none";
+      document.querySelector('label[for="artPhoto"]').textContent = "1. Prendre la photo";
+      document.getElementById("artPrix").value = 2;
+      document.getElementById("confirmArticle").style.display = "none"; f.style.display = "block";
+      f.scrollIntoView({ block: "start" });
+    });
+    // Prix automatique : 3 jetons pour un manteau ou un chandail à capuchon, sinon 2
+    document.getElementById("artType").addEventListener("change", function () {
+      document.getElementById("artPrix").value = (this.value === "Manteau" || this.value === "Chandail à capuchon") ? 3 : 2;
+    });
+
+    document.getElementById("avancer").addEventListener("click", async function () { await equipe("avancer"); afficherEquipe(); chargerBoutique(); });
+    document.getElementById("reinit").addEventListener("click", async function () { D = await demoDepart(); memoire.setItem("esmode-demo-v11", JSON.stringify(D)); afficherEquipe(); chargerBoutique(); });
+
+    // ---------- Onglets ----------
+    document.querySelectorAll("[data-onglet]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".onglet").forEach(function (s) { s.style.display = "none"; });
+        document.querySelectorAll("[data-onglet]").forEach(function (x) { x.classList.remove("actif"); });
+        document.getElementById(b.dataset.onglet).style.display = "block";
+        b.classList.add("actif");
+        if (b.dataset.onglet === "boutique") chargerBoutique();
+        if (b.dataset.onglet === "equipe" && mdp) afficherEquipe();
+      });
+    });
+
+    // Lien du code QR des coupons (…/?inscription=K7QM-4TZP) : on ouvre « Ma carte » avec le numéro déjà rempli
+    (function () {
+      let num = "";
+      try { num = new URLSearchParams(location.search).get("inscription") || ""; } catch (e) {}
+      if (!num) return;
+      document.querySelector('[data-onglet="carte"]').click();
+      document.getElementById("numeroInscription").value = num.toUpperCase().slice(0, 12);
+      document.getElementById("numeroInscription").scrollIntoView({ block: "center" });
+    })();
+
+    chargerBoutique();
+  }
+  </script>
 </body>
 </html>
