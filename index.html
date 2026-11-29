@@ -148,7 +148,10 @@
               <h3 style="margin-top: 0;">Dépôt de vêtements : donner les jetons</h3>
               <p class="w3-small">Donne les jetons tout de suite, sans photo. Les articles seront ajoutés à l'inventaire plus tard (« Nouvel article »).</p>
               <label for="codeAjout">Code de la carte</label>
-              <input class="w3-input w3-border w3-round" id="codeAjout" autocomplete="off">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <input class="w3-input w3-border w3-round" id="codeAjout" autocomplete="off" style="flex: 1 1 180px;">
+                <button type="button" class="w3-button w3-border w3-round" id="btnScanAjout">📷 Scanner la carte</button>
+              </div>
               <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
                 <div style="flex: 1 1 140px;"><label for="nbOrdinaires">Vêtements (2 jetons)</label>
                   <input class="w3-input w3-border w3-round" id="nbOrdinaires" type="number" min="0" max="50" value="0" inputmode="numeric"></div>
@@ -2178,6 +2181,10 @@ module.exports = QRCode;
       document.getElementById("totalAjout").textContent = pluriel(n, "jeton");
       return n;
     }
+    document.getElementById("btnScanAjout").addEventListener("click", async function () {
+      const lu = await scannerCarte();   // remplit seulement le code : on compte ensuite les vêtements
+      if (lu) { document.getElementById("codeAjout").value = lu; document.getElementById("nbOrdinaires").focus(); }
+    });
     ["nbOrdinaires", "nbManteaux"].forEach(function (id) { document.getElementById(id).addEventListener("input", calculerDepot); });
     document.getElementById("btnAjout").addEventListener("click", async function () {
       const n = calculerDepot();
