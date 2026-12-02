@@ -68,8 +68,8 @@
       <h1 class="w3-text-foret" style="margin: 0;">La friperie écolo de l'ESMO</h1>
       <p style="margin-top: 4px;">Des vêtements donnés par la communauté ESMO, pour la communauté ESMO : élèves et familles. On paie en jetons, pas en argent.</p>
       <div class="w3-row-padding" style="margin: 0 -8px;">
-        <div class="w3-quarter"><label for="filtreRayon">Rayon</label>
-          <select class="w3-select w3-border w3-round" id="filtreRayon"><option value="">Tous</option><option>Jeunes</option><option>Adultes</option></select></div>
+        <div class="w3-quarter"><label for="filtreRayon">Catégorie de taille</label>
+          <select class="w3-select w3-border w3-round" id="filtreRayon"><option value="">Toutes</option><option>Taille régulière</option><option>Taille jeunesse</option></select></div>
         <div class="w3-quarter"><label for="filtreType">Type</label>
           <select class="w3-select w3-border w3-round" id="filtreType"><option value="">Tous</option></select></div>
         <div class="w3-quarter"><label for="filtreTaille">Taille</label>
@@ -166,14 +166,9 @@
                 <input class="w3-input w3-border w3-round" id="codeAjout" autocomplete="off" style="flex: 1 1 180px;">
                 <button type="button" class="w3-button w3-border w3-round" id="btnScanAjout">📷 Scanner la carte</button>
               </div>
-              <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
-                <div style="flex: 1 1 140px;"><label for="nbOrdinaires">Vêtements (2 jetons)</label>
-                  <input class="w3-input w3-border w3-round" id="nbOrdinaires" type="number" min="0" max="50" value="0" inputmode="numeric"></div>
-                <div style="flex: 1 1 140px;"><label for="nbManteaux">Manteaux, chandails à capuchon (3 jetons)</label>
-                  <input class="w3-input w3-border w3-round" id="nbManteaux" type="number" min="0" max="50" value="0" inputmode="numeric"></div>
-              </div>
-              <p style="margin: 10px 0 0;">Total : <span class="jetons" id="totalAjout">0 jeton</span></p>
-              <input type="hidden" id="nbAjout" value="0">
+              <label for="nbAjout" style="display: block; margin-top: 10px;">Nombre de jetons</label>
+              <input class="w3-input w3-border w3-round" id="nbAjout" type="number" min="1" max="150" value="" inputmode="numeric" placeholder="Ex. : 10">
+              <p class="w3-small" style="margin: 4px 0 0;">2 jetons par vêtement, 4 jetons par manteau ou paire de chaussures.</p>
               <button class="w3-button w3-foret w3-round w3-margin-top" id="btnAjout">Donner les jetons</button>
               <p id="msgAjout"></p>
             </div>
@@ -188,15 +183,15 @@
               <p class="w3-small" style="margin: 14px 0 4px;"><b>2. Décris-le</b> (tout est déjà rempli, change seulement ce qui ne va pas)</p>
               <div class="w3-row-padding" style="margin: 0 -8px;">
                 <div class="w3-half"><label for="artType">Type</label>
-                  <select class="w3-select w3-border w3-round" id="artType"><option>Haut</option><option>Chandail à capuchon</option><option>Bas</option><option>Manteau</option><option>Robe</option><option>Habit</option><option>Chaussures</option><option>Accessoire</option></select></div>
+                  <select class="w3-select w3-border w3-round" id="artType"><option>Haut</option><option>Chandail à capuchon</option><option>Bas</option><option>Manteau</option><option>Robe</option><option>Habit</option><option>Chaussures</option><option>Chapeau</option><option>Accessoire</option><option>Autre</option></select></div>
                 <div class="w3-half"><label for="artTaille">Taille</label>
                   <select class="w3-select w3-border w3-round" id="artTaille">
                     <option>Très petit (XS)</option><option>Petit (S)</option><option selected>Moyen (M)</option><option>Grand (L)</option>
                     <option>Très grand (XL)</option><option>Très très grand (XXL)</option><option>Taille unique</option></select></div>
               </div>
               <div class="w3-row-padding" style="margin: 8px -8px 0;">
-                <div class="w3-half"><label for="artRayon">Rayon</label>
-                  <select class="w3-select w3-border w3-round" id="artRayon"><option>Jeunes</option><option>Adultes</option></select></div>
+                <div class="w3-half"><label for="artRayon">Catégorie de taille</label>
+                  <select class="w3-select w3-border w3-round" id="artRayon"><option>Taille régulière</option><option>Taille jeunesse</option></select></div>
                 <div class="w3-half"><label for="artEtat">État</label>
                   <select class="w3-select w3-border w3-round" id="artEtat"><option>Comme neuf</option><option selected>Très bon état</option><option>Bon état</option></select></div>
               </div>
@@ -265,8 +260,8 @@
       <h2 class="w3-text-foret">Comment ça marche</h2>
       <div class="w3-row-padding" style="margin: 0 -8px;">
         <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>1. Inscris-toi</h3><p>L'équipe ESMODE ou Mme Bernatchez te donne un coupon. <b>Une carte par famille</b> : le parent ou l'élève s'inscrit, puis partage le code avec toute la famille. Va dans « Ma carte › Je m'inscris » et entre le <b>numéro d'inscription</b> de ton coupon (il ne sert qu'une fois). Tu reçois ta carte et une phrase de récupération : prends une capture d'écran des deux. Aucun nom demandé.</p></div></div>
-        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>2. Donne</h3><p>Le matin, apporte des vêtements propres et en bon état à Mme Bernatchez, au local 204, avec ton code. 1 vêtement = 2 jetons (3 pour un manteau ou un chandail à capuchon).</p></div></div>
-        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>3. Réserve</h3><p>Choisis un article (2 jetons, 3 pour un manteau ou un chandail à capuchon) et entre ton code. On te le garde pendant 2 jours d'école. Après 4 semaines en boutique, un article passe en solde : « Dernière chance »! Après 6 semaines, nous faisons don des articles restants.</p></div></div>
+        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>2. Donne</h3><p>Le matin, apporte des vêtements propres et en bon état à Mme Bernatchez, au local 204, avec ton code. 1 vêtement = 2 jetons (4 pour un manteau ou une paire de chaussures).</p></div></div>
+        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>3. Réserve</h3><p>Choisis un article (2 jetons, 4 pour un manteau ou des chaussures) et entre ton code. On te le garde pendant 2 jours d'école. Après 4 semaines en boutique, un article passe à moitié prix : « Dernière chance »! Après 6 semaines, nous faisons don des articles restants.</p></div></div>
         <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>4. Récupère</h3><p>Va voir Mme Bernatchez d'ici la date indiquée (2 jours d'école) : elle te remettra ton article. Montre ta carte (ta capture d'écran) : l'équipe scanne son code QR. Pour une carte famille, c'est l'élève de la famille qui vient avec le code. Pas venu à temps? L'article retourne en boutique.</p></div></div>
       </div>
       <div class="w3-panel w3-sauge w3-round-large w3-padding">
@@ -1665,15 +1660,15 @@ module.exports = QRCode;
         },
         articles: [
           ["T-shirt vert forêt", "Haut", "Moyen (M)", "Comme neuf", 2, svgVetement("tshirt", "#2F6B3F")],
-          ["Chandail à capuchon gris", "Haut", "Grand (L)", "Bon état", 3, svgVetement("capuchon", "#8A8F8C"), "Jeunes", 30],
+          ["Chandail à capuchon gris", "Haut", "Grand (L)", "Bon état", 2, svgVetement("capuchon", "#8A8F8C"), "Taille jeunesse", 30],
           ["Jean droit", "Bas", "Petit (S)", "Bon état", 2, svgVetement("pantalon", "#3E5C8A")],
-          ["Manteau d'hiver", "Manteau", "Moyen (M)", "Très bon état", 3, svgVetement("manteau", "#7A4E2D")],
+          ["Manteau d'hiver", "Manteau", "Moyen (M)", "Très bon état", 4, svgVetement("manteau", "#7A4E2D")],
           ["Foulard tricoté", "Accessoire", "Taille unique", "Comme neuf", 2, svgVetement("foulard", "#C9853A"), "Jeunes", 45],
           ["Pantalon cargo", "Bas", "Moyen (M)", "Bon état", 2, svgVetement("pantalon", "#6B7A4B")],
-          ["Manteau de laine", "Manteau", "Grand (L)", "Très bon état", 3, svgVetement("manteau", "#3B3F47"), "Adultes"],
-          ["Chemise en lin", "Haut", "Très grand (XL)", "Comme neuf", 2, svgVetement("tshirt", "#D9CBB0"), "Adultes", 29],
-          ["Pantalon habillé", "Bas", "Très très grand (XXL)", "Bon état", 2, svgVetement("pantalon", "#2B2D42"), "Adultes"]
-        ].map(function (a, i) { return { id: i + 1, nom: a[0], type: a[1], taille: a[2], etat: a[3], prix: a[4], photo: a[5], rayon: a[6] || "Jeunes", statut: "dispo", code: "", le: 0, ajoute: Date.now() - (a[7] || 3) * 86400000, prixInitial: null }; })
+          ["Manteau de laine", "Manteau", "Grand (L)", "Très bon état", 4, svgVetement("manteau", "#3B3F47"), "Taille régulière"],
+          ["Chemise en lin", "Haut", "Très grand (XL)", "Comme neuf", 2, svgVetement("tshirt", "#D9CBB0"), "Taille régulière", 29],
+          ["Pantalon habillé", "Bas", "Très très grand (XXL)", "Bon état", 2, svgVetement("pantalon", "#2B2D42"), "Taille régulière"]
+        ].map(function (a, i) { return { id: i + 1, nom: a[0], type: a[1], taille: a[2], etat: a[3], prix: a[4], photo: a[5], rayon: a[6] || "Taille jeunesse", statut: "dispo", code: "", le: 0, ajoute: Date.now() - (a[7] || 3) * 86400000, prixInitial: null }; })
       };
     }
     const ALPHA_LIAISON = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -1681,16 +1676,16 @@ module.exports = QRCode;
     const MSG_FAMILLE = function (date) { return "À récupérer auprès de Mme Bernatchez d'ici le " + date + ", par l'élève de ta famille à l'ESMO, avec le code de la carte."; };
     let D = null;
     async function demo(r) {
-      if (!D) D = JSON.parse(memoire.getItem("esmode-demo-v12") || "null") || await demoDepart();
+      if (!D) D = JSON.parse(memoire.getItem("esmode-demo-v13") || "null") || await demoDepart();
       const now = Date.now() + D.decalage;
-      const garder = function () { memoire.setItem("esmode-demo-v12", JSON.stringify(D)); };
+      const garder = function () { memoire.setItem("esmode-demo-v13", JSON.stringify(D)); };
       const SEMAINE = 7 * 86400000;
       D.articles.forEach(function (a) {
         if (a.statut === "reserve" && now > a.le) { a.statut = "dispo"; a.code = ""; }
         if (a.statut !== "dispo") return;
         const age = now - a.ajoute;
         if (age > 6 * SEMAINE) { a.statut = "a-retirer"; return; }                                       // 6 semaines : à retirer
-        if (age > 4 * SEMAINE && a.prix > 1 && !a.prixInitial) { a.prixInitial = a.prix; a.prix = 1; }   // 4 semaines : 1 jeton
+        if (age > 4 * SEMAINE && a.prix > 1 && !a.prixInitial) { a.prixInitial = a.prix; a.prix = Math.ceil(a.prix / 2); }   // 4 semaines : moitié prix
       });
       const carte = function (c) { c = String(c || "").trim().toUpperCase(); return D.cartes[c] && D.cartes[c].statut === "active" ? c : null; };
       // Jetons partagés : une carte famille associée utilise le portefeuille de l'élève
@@ -1703,7 +1698,7 @@ module.exports = QRCode;
 
       if (!r) {
         res = { ok: true, articles: D.articles.filter(function (a) { return a.statut !== "retire" && a.statut !== "a-retirer"; }).map(function (a) {
-          return { id: a.id, nom: a.nom, type: a.type, taille: a.taille, etat: a.etat, prix: a.prix, photo: a.photo, rayon: a.rayon || "Jeunes", prixInitial: a.prixInitial || null, statut: a.statut, jusqua: a.statut === "reserve" ? dateFr(a.le) : null };
+          return { id: a.id, nom: a.nom, type: a.type, taille: a.taille, etat: a.etat, prix: a.prix, photo: a.photo, rayon: rayonTaille(a.rayon), prixInitial: a.prixInitial || null, statut: a.statut, jusqua: a.statut === "reserve" ? dateFr(a.le) : null };
         }) };
       }
       else if (r.action === "solde") {
@@ -1819,7 +1814,7 @@ module.exports = QRCode;
           else { a.statut = "retire"; a.code = ""; a.le = 0; res = { ok: true, msg: "Article retiré de la boutique." }; }
         }
         else if (r.quoi === "article") {
-          if (!r.nom || !(Number(r.prix) >= 2)) { res = NON("Il faut un nom et un prix d'au moins 2 jetons (pour permettre le prix « Dernière chance » à 1 jeton)."); garder(); return res; }
+          if (!r.nom || !(Number(r.prix) >= 2)) { res = NON("Il faut un nom et un prix d'au moins 2 jetons (pour permettre le prix « Dernière chance » à moitié prix)."); garder(); return res; }
           const id = Math.max(0, ...D.articles.map(function (a) { return a.id; })) + 1;
           D.articles.push({ id: id, nom: r.nom, type: r.type, taille: r.taille, etat: r.etat, prix: Number(r.prix), photo: r.photo || "", rayon: r.rayon, statut: "dispo", code: "", le: 0, ajoute: now, prixInitial: null });
           res = { ok: true, id: id, msg: "Article nº " + id + " ajouté à la boutique!" };
@@ -1835,6 +1830,8 @@ module.exports = QRCode;
     /* ================================================================
        3. LE SITE
        ================================================================ */
+    // Anciennes valeurs (Jeunes / Adultes) → nouvelles catégories de taille
+    function rayonTaille(r) { r = String(r || ""); return (r === "Adultes" || r === "Taille régulière") ? "Taille régulière" : "Taille jeunesse"; }
     function echapper(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function pluriel(n, mot) { return n + " " + mot + (Math.abs(n) > 1 ? "s" : ""); }
     function boite(type, html) { return '<div class="w3-panel ' + (type === "ok" ? "w3-sauge" : "w3-pale-red") + ' w3-round-large w3-padding">' + html + "</div>"; }
@@ -1865,7 +1862,7 @@ module.exports = QRCode;
     }
     function afficherBoutique() {
       const rayon = document.getElementById("filtreRayon").value, type = document.getElementById("filtreType").value, taille = document.getElementById("filtreTaille").value, dispo = document.getElementById("filtreDispo").checked;
-      const liste = tous.filter(function (a) { return (!rayon || a.rayon === rayon) && (!type || a.type === type) && (!taille || a.taille === taille) && (!dispo || a.statut === "dispo"); });
+      const liste = tous.filter(function (a) { return (!rayon || rayonTaille(a.rayon) === rayon) && (!type || a.type === type) && (!taille || a.taille === taille) && (!dispo || a.statut === "dispo"); });
       document.getElementById("catalogue").innerHTML = liste.length ? liste.map(function (a) {
         let statut, bouton;
         if (a.statut === "dispo") { statut = '<span class="w3-tag w3-round w3-sauge">Disponible</span>'; bouton = '<button class="w3-button w3-foret w3-round w3-block" data-reserver="' + echapper(a.id) + '">Réserver</button>'; }
@@ -1874,7 +1871,7 @@ module.exports = QRCode;
         const photo = a.photo ? '<img class="photo" src="' + echapper(a.photo) + '" alt="' + echapper(a.nom) + '" loading="lazy">' : '<div class="photo"></div>';
         return '<div class="w3-third w3-margin-bottom"><div class="w3-card w3-white w3-round-large" style="overflow: hidden;">' + photo +
           '<div class="w3-container w3-padding"><div style="display: flex; justify-content: space-between; gap: 8px;"><b>' + echapper(a.nom) + '</b><span class="jetons">' + (a.prixInitial ? '<s class="w3-text-grey" style="font-weight: 500;">' + a.prixInitial + "</s> " : "") + pluriel(a.prix, "jeton") + "</span></div>" + (a.prixInitial ? '<span class="w3-tag w3-round w3-amber w3-small" style="margin-top: 4px;">En solde · Dernière chance</span>' : "") +
-           '<p class="w3-small" style="margin: 4px 0 10px;">nº ' + echapper(a.id) + " · " + echapper(a.rayon) + " · " + echapper(a.taille) + " · " + echapper(a.etat) + " · " + statut + "</p>" + bouton + "</div></div></div>";
+           '<p class="w3-small" style="margin: 4px 0 10px;">nº ' + echapper(a.id) + " · " + echapper(rayonTaille(a.rayon)) + " · " + echapper(a.taille) + " · " + echapper(a.etat) + " · " + statut + "</p>" + bouton + "</div></div></div>";
       }).join("") : '<div class="w3-container"><p>Aucun article pour ces filtres. Reviens bientôt, de nouveaux dons arrivent chaque semaine!</p></div>';
     }
     ["filtreRayon", "filtreType", "filtreTaille", "filtreDispo"].forEach(function (id) { document.getElementById(id).addEventListener("change", afficherBoutique); });
@@ -2331,24 +2328,17 @@ module.exports = QRCode;
       document.getElementById("zoneEquipe").style.display = "block";
       afficherEquipe();
     });
-    // Dépôt rapide : on compte les vêtements, le site calcule les jetons
-    function calculerDepot() {
-      const n = 2 * (Math.max(0, parseInt(document.getElementById("nbOrdinaires").value, 10) || 0)) + 3 * (Math.max(0, parseInt(document.getElementById("nbManteaux").value, 10) || 0));
-      document.getElementById("nbAjout").value = n;
-      document.getElementById("totalAjout").textContent = pluriel(n, "jeton");
-      return n;
-    }
+    // Dépôt rapide : l'équipe entre directement le nombre de jetons (2 par vêtement, 4 par manteau ou paire de chaussures)
     document.getElementById("btnScanAjout").addEventListener("click", async function () {
-      const lu = await scannerCarte();   // remplit seulement le code : on compte ensuite les vêtements
-      if (lu) { document.getElementById("codeAjout").value = lu; document.getElementById("nbOrdinaires").focus(); }
+      const lu = await scannerCarte();   // remplit seulement le code : on entre ensuite les jetons
+      if (lu) { document.getElementById("codeAjout").value = lu; document.getElementById("nbAjout").focus(); }
     });
-    ["nbOrdinaires", "nbManteaux"].forEach(function (id) { document.getElementById(id).addEventListener("input", calculerDepot); });
     document.getElementById("btnAjout").addEventListener("click", async function () {
-      const n = calculerDepot();
-      if (!n) { document.getElementById("msgAjout").textContent = "Entre le nombre de vêtements."; return; }
+      const n = parseInt(document.getElementById("nbAjout").value, 10) || 0;
+      if (n < 1 || n > 150) { document.getElementById("msgAjout").textContent = "Entre un nombre de jetons entre 1 et 150."; return; }
       const r = await equipe("jetons", { code: document.getElementById("codeAjout").value, n: n });
       document.getElementById("msgAjout").textContent = r.msg;
-      if (r.ok) { document.getElementById("codeAjout").value = ""; document.getElementById("nbOrdinaires").value = 0; document.getElementById("nbManteaux").value = 0; calculerDepot(); }
+      if (r.ok) { document.getElementById("codeAjout").value = ""; document.getElementById("nbAjout").value = ""; }
     });
 
     // Photo : on la recadre en carré de 1000 px et on la compresse en JPEG avant l'envoi
@@ -2398,13 +2388,13 @@ module.exports = QRCode;
       document.getElementById("confirmArticle").style.display = "none"; f.style.display = "block";
       f.scrollIntoView({ block: "start" });
     });
-    // Prix automatique : 3 jetons pour un manteau ou un chandail à capuchon, sinon 2
+    // Prix automatique : 4 jetons pour un manteau ou des chaussures, sinon 2
     document.getElementById("artType").addEventListener("change", function () {
-      document.getElementById("artPrix").value = (this.value === "Manteau" || this.value === "Chandail à capuchon") ? 3 : 2;
+      document.getElementById("artPrix").value = (this.value === "Manteau" || this.value === "Chaussures") ? 4 : 2;
     });
 
     document.getElementById("avancer").addEventListener("click", async function () { await equipe("avancer"); afficherEquipe(); chargerBoutique(); });
-    document.getElementById("reinit").addEventListener("click", async function () { D = await demoDepart(); memoire.setItem("esmode-demo-v12", JSON.stringify(D)); afficherEquipe(); chargerBoutique(); });
+    document.getElementById("reinit").addEventListener("click", async function () { D = await demoDepart(); memoire.setItem("esmode-demo-v13", JSON.stringify(D)); afficherEquipe(); chargerBoutique(); });
 
     // ---------- Onglets ----------
     document.querySelectorAll("[data-onglet]").forEach(function (b) {
