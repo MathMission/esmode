@@ -67,6 +67,9 @@
     <section id="boutique" class="onglet w3-container w3-padding-24">
       <h1 class="w3-text-foret" style="margin: 0;">La friperie écolo de l'ESMO</h1>
       <p style="margin-top: 4px;">Des vêtements donnés par la communauté ESMO, pour la communauté ESMO : élèves et familles. On paie en jetons, pas en argent.</p>
+      <div class="w3-panel w3-pale-green w3-leftbar w3-border-green w3-round" style="padding: 10px 14px; margin: 8px 0 16px;">
+        <b>👕 Dépôt de vêtements :</b> le <b>mercredi matin seulement</b>, à l'entrée de l'école. Apporte ta carte ou celle de ta famille pour recevoir tes jetons.<br><b>🛍️ Récupération des articles réservés :</b> <b>tous les jours</b>, à la fin de la journée, au local 204.
+      </div>
       <div class="w3-row-padding" style="margin: 0 -8px;">
         <div class="w3-quarter"><label for="filtreRayon">Catégorie de taille</label>
           <select class="w3-select w3-border w3-round" id="filtreRayon"><option value="">Toutes</option><option>Taille régulière</option><option>Taille jeunesse</option></select></div>
@@ -160,7 +163,7 @@
           <div class="w3-half w3-margin-bottom">
             <div class="w3-card w3-white w3-round-large w3-container w3-padding-16">
               <h3 style="margin-top: 0;">Dépôt de vêtements : donner les jetons</h3>
-              <p class="w3-small">Donne les jetons tout de suite, sans photo. Les articles seront ajoutés à l'inventaire plus tard (« Nouvel article »).</p>
+              <p class="w3-small"><b>Le mercredi matin seulement.</b> Pas de carte, pas de jetons. Donne les jetons tout de suite, sans photo. Les articles seront ajoutés à l'inventaire plus tard (« Nouvel article »).</p>
               <label for="codeAjout">Code de la carte</label>
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <input class="w3-input w3-border w3-round" id="codeAjout" autocomplete="off" style="flex: 1 1 180px;">
@@ -265,9 +268,9 @@
       </div>
       <div class="w3-row-padding" style="margin: 0 -8px;">
         <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>1. Inscris-toi</h3><p>L'équipe ESMODE ou Mme Bernatchez te donne un coupon. <b>Une carte par famille</b> : le parent ou l'élève s'inscrit, puis partage le code avec toute la famille. Va dans « Ma carte › Je m'inscris » et entre le <b>numéro d'inscription</b> de ton coupon (il ne sert qu'une fois). Tu reçois ta carte et une phrase de récupération : prends une capture d'écran des deux. Aucun nom demandé.</p></div></div>
-        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>2. Donne</h3><p>Le matin, apporte des vêtements propres et en bon état à Mme Bernatchez, au local 204, avec ton code. 1 vêtement = 2 jetons (4 pour un manteau ou une paire de chaussures).</p></div></div>
+        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>2. Donne</h3><p><b>Le mercredi matin seulement</b>, apporte des vêtements propres et en bon état à l'entrée de l'école. <b>Apporte ta carte ou celle de ta famille</b> (le code ou le code QR) : sans carte, on ne peut pas te donner tes jetons. 1 vêtement = 2 jetons (4 pour un manteau ou une paire de chaussures).</p></div></div>
         <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>3. Réserve</h3><p>Choisis un article (2 jetons, 4 pour un manteau ou des chaussures) et entre ton code. On te le garde pendant 2 jours d'école. Après 4 semaines en boutique, un article passe à moitié prix : « Dernière chance »! Après 6 semaines, nous faisons don des articles restants.</p></div></div>
-        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>4. Récupère</h3><p>Va voir Mme Bernatchez d'ici la date indiquée (2 jours d'école) : elle te remettra ton article. Montre ta carte (ta capture d'écran) : l'équipe scanne son code QR. Pour une carte famille, c'est l'élève de la famille qui vient avec le code. Pas venu à temps? L'article retourne en boutique.</p></div></div>
+        <div class="w3-quarter w3-margin-bottom"><div class="w3-card w3-white w3-round-large w3-padding"><h3>4. Récupère</h3><p><b>Tous les jours, à la fin de la journée, au local 204</b>, d'ici la date indiquée (2 jours d'école) : on te remettra ton article. Montre ta carte (ta capture d'écran) : l'équipe scanne son code QR. Pour une carte famille, c'est l'élève de la famille qui vient avec le code. Pas venu à temps? L'article retourne en boutique.</p></div></div>
       </div>
       <div class="w3-panel w3-sauge w3-round-large w3-padding">
         <b>Qui peut avoir une carte?</b> Toute la communauté ESMO : <b>une carte famille</b> (verte) par famille, partagée entre le parent, l'élève, les frères et sœurs, et une <b>carte personnel</b> (orange) pour le personnel de l'école. Il faut un numéro d'inscription remis par l'école (aux soirées pour les familles, ou par Mme Bernatchez). Toute la famille partage les mêmes jetons, et c'est l'élève de la famille à l'ESMO qui récupère les articles. Toutes les cartes commencent à 0 jeton.<br>
@@ -1677,8 +1680,8 @@ module.exports = QRCode;
       };
     }
     const ALPHA_LIAISON = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-    const MSG_ELEVE = function (date) { return "Va voir Mme Bernatchez d'ici le " + date + " : elle te remettra ton article. Montre ton code."; };
-    const MSG_FAMILLE = function (date) { return "À récupérer auprès de Mme Bernatchez d'ici le " + date + ", par l'élève de ta famille à l'ESMO, avec le code de la carte."; };
+    const MSG_ELEVE = function (date) { return "À récupérer au local 204, à la fin de la journée, d'ici le " + date + ". Montre ton code."; };
+    const MSG_FAMILLE = function (date) { return "À récupérer au local 204, à la fin de la journée, d'ici le " + date + ", par l'élève de ta famille à l'ESMO, avec le code de la carte."; };
     let D = null;
     async function demo(r) {
       if (!D) D = JSON.parse(memoire.getItem("esmode-demo-v13") || "null") || await demoDepart();
@@ -2036,9 +2039,9 @@ module.exports = QRCode;
       };
       const famille = r.type !== "personnel";
       let html = "";
-      if (r.reservations.length) html += '<p>' + (famille ? "L'élève de ta famille à l'ESMO va voir Mme Bernatchez d'ici la date indiquée et montre le code de la carte : elle lui remettra les articles." : "Va voir Mme Bernatchez d'ici la date indiquée : elle te remettra tes articles. Montre ton code.") + "</p>" +
+      if (r.reservations.length) html += '<p>' + (famille ? "L'élève de ta famille à l'ESMO passe au local 204, à la fin de la journée, d'ici la date indiquée, et montre le code de la carte." : "Passe au local 204, à la fin de la journée, d'ici la date indiquée, et montre ton code.") + "</p>" +
         '<div class="w3-row-padding" style="margin: 0 -8px;">' + r.reservations.map(function (a) { return carteResa(a, true); }).join("") + "</div>";
-      if (pourFamille.length) html += '<h3 style="margin-top: 16px;">À récupérer pour ta famille</h3><p>Ta famille a réservé ces articles. Va voir Mme Bernatchez d\'ici la date indiquée et montre <b>ton</b> code : elle te les remettra.</p>' +
+      if (pourFamille.length) html += '<h3 style="margin-top: 16px;">À récupérer pour ta famille</h3><p>Ta famille a réservé ces articles. Passe au local 204, à la fin de la journée, d\'ici la date indiquée, et montre <b>ton</b> code.</p>' +
         '<div class="w3-row-padding" style="margin: 0 -8px;">' + pourFamille.map(function (a) { return carteResa(a, false); }).join("") + "</div>";
       if (!html) { zone.innerHTML = '<p class="w3-sauge w3-padding w3-round">Aucune réservation pour l\'instant. Va voir la boutique!</p>'; return; }
       zone.innerHTML = html;
