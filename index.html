@@ -1951,7 +1951,7 @@ module.exports = QRCode;
     document.getElementById("formReserver").addEventListener("submit", async function (e) {
       e.preventDefault();
       const r = await appelServeur({ action: "reserver", code: document.getElementById("codeReserver").value, id: choisi.id });
-      document.getElementById("modalMessage").innerHTML = r.ok ? "<b>" + echapper(r.msg) + "</b>" : echapper(r.msg);
+      document.getElementById("modalMessage").innerHTML = r.ok ? '<b>✅ Tu as 2 jours d\'école pour le récupérer au local 204.</b><br>' + echapper(r.msg) : echapper(r.msg);
       if (r.ok) { document.getElementById("btnReserver").style.display = "none"; chargerBoutique(); }
     });
 
