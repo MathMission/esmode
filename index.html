@@ -75,8 +75,16 @@
 
     <!-- ===== BOUTIQUE ===== -->
     <section id="boutique" class="onglet w3-container w3-padding-24">
+      <div id="fermetureEte" class="w3-card w3-white w3-round-large w3-center" style="display: none; padding: 48px 24px; margin: 8px auto 24px; max-width: 640px;">
+        <div aria-hidden="true" style="font-size: 64px; line-height: 1;">☀️</div>
+        <h1 class="w3-text-foret" style="margin: 12px 0 8px;">Bonnes vacances!</h1>
+        <p style="font-size: 20px; margin: 0 0 12px;"><b>La boutique est fermée pour l'été.</b></p>
+        <p style="margin: 0;">Merci à toute la communauté ESMO d'avoir donné une deuxième vie à tant de vêtements cette année. Garde bien ta carte&nbsp;: on se revoit à la rentrée. À bientôt!</p>
+      </div>
+      <div id="boutiqueOuverte">
       <h1 class="w3-text-foret" style="margin: 0;">La friperie écolo de l'ESMO</h1>
       <p style="margin-top: 4px;">Des vêtements donnés par la communauté ESMO, pour la communauté ESMO : élèves et familles. On paie en jetons, pas en argent.</p>
+      <div id="avisConge" class="w3-panel w3-round-large w3-sauge" style="display: none; padding: 14px 18px; margin: 12px 0;"></div>
       <div id="nouveautes" style="display: none; margin: 8px 0 12px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
           <h2 class="w3-text-foret" style="margin: 0;">✨ Nouveautés</h2>
@@ -106,6 +114,7 @@
           <label><input class="w3-check" type="checkbox" id="filtreDispo" checked> Seulement les disponibles</label></div>
       </div>
       <div class="w3-row-padding w3-margin-top" style="margin: 0 -8px;" id="catalogue"><p class="w3-container">Chargement de la boutique…</p></div>
+      </div>
     </section>
 
     <!-- ===== MA CARTE ===== -->
@@ -1877,6 +1886,24 @@ module.exports = QRCode;
       document.getElementById("bandeauDemo").style.display = "block";
       document.getElementById("codesDemo").style.display = "block";
       document.getElementById("outilsDemo").style.display = "block";
+    }
+
+    // ---------- Congés (calendrier secondaire 2026-2027 du CS Viamonde) : À METTRE À JOUR CHAQUE ANNÉE ----------
+    // Pour voir un message d'avance : esmode.ca/?apercu=ete ou esmode.ca/?apercu=hiver
+    const FERMETURE_ETE = { debut: "2027-06-30", fin: "2027-09-06" };   // boutique fermée (dernière journée des élèves : 29 juin 2027)
+    const CONGES_OUVERTS = [   // on peut magasiner pendant le congé et récupérer au retour
+      { nom: "hiver", debut: "2026-12-19", fin: "2027-01-03", message: "<b>❄️ Bon congé! La boutique reste ouverte.</b><br>Réserve pendant le congé, puis récupère ton article au local 204 au retour, <b>dès le lundi 4 janvier</b>. Tu as 2 jours d'école : la date limite s'affiche quand tu réserves." }
+    ];
+    const APERCU = (function () { try { return new URLSearchParams(location.search).get("apercu") || ""; } catch (e) { return ""; } })();
+    function jourToronto() { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    function dansPeriode(p) { const j = jourToronto(); return j >= p.debut && j <= p.fin; }
+    const FERMEE = APERCU === "ete" || dansPeriode(FERMETURE_ETE);
+    if (FERMEE) {
+      document.getElementById("fermetureEte").style.display = "block";
+      document.getElementById("boutiqueOuverte").style.display = "none";
+    } else {
+      const conge = CONGES_OUVERTS.find(function (c) { return APERCU === c.nom || dansPeriode(c); });
+      if (conge) { document.getElementById("avisConge").innerHTML = conge.message; document.getElementById("avisConge").style.display = "block"; }
     }
 
     // ---------- Boutique ----------
