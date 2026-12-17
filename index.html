@@ -55,6 +55,7 @@
   <div class="w3-bar w3-foret w3-large">
     <span class="w3-bar-item logo"><b>ESMODE</b> <span class="w3-tag w3-round w3-white w3-small" style="color: #2F6B3F; font-family: Nunito, sans-serif; font-weight: 800; vertical-align: middle;">BÊTA</span></span>
     <button class="w3-bar-item w3-button actif" data-onglet="boutique">Boutique</button>
+    <button class="w3-bar-item w3-button" data-onglet="nouveautes">Nouveautés</button>
     <button class="w3-bar-item w3-button" data-onglet="carte">Ma carte</button>
     <button class="w3-bar-item w3-button" data-onglet="reservations">Mes réservations</button>
     <button class="w3-bar-item w3-button" data-onglet="equipe">Équipe</button>
@@ -81,6 +82,13 @@
           <label><input class="w3-check" type="checkbox" id="filtreDispo" checked> Seulement les disponibles</label></div>
       </div>
       <div class="w3-row-padding w3-margin-top" style="margin: 0 -8px;" id="catalogue"><p class="w3-container">Chargement de la boutique…</p></div>
+    </section>
+
+    <!-- ===== NOUVEAUTÉS ===== -->
+    <section id="nouveautes" class="onglet w3-container w3-padding-24" style="display: none;">
+      <h2 class="w3-text-foret" style="margin: 0;">Nouveautés</h2>
+      <p style="margin-top: 4px;">Les derniers articles arrivés à la friperie, encore disponibles.</p>
+      <div class="w3-row-padding w3-margin-top" style="margin: 0 -8px;" id="catalogueNouveautes"><p class="w3-container">Chargement des nouveautés…</p></div>
     </section>
 
     <!-- ===== MA CARTE ===== -->
@@ -1854,12 +1862,13 @@ module.exports = QRCode;
     let tous = [];
     async function chargerBoutique() {
       const r = await appelServeur(null);
-      if (!r.ok) { document.getElementById("catalogue").innerHTML = '<div class="w3-container">' + boite("erreur", echapper(r.msg)) + "</div>"; return; }
+      if (!r.ok) { document.getElementById("catalogue").innerHTML = document.getElementById("catalogueNouveautes").innerHTML = '<div class="w3-container">' + boite("erreur", echapper(r.msg)) + "</div>"; return; }
       // Les plus récents d'abord : le numéro d'article augmente à chaque ajout
       tous = r.articles.slice().sort(function (x, y) { return Number(y.id) - Number(x.id); });
       remplirFiltre("filtreType", tous.map(function (a) { return a.type; }));
       remplirFiltre("filtreTaille", tous.map(function (a) { return a.taille; }));
       afficherBoutique();
+      afficherNouveautes();
     }
     // Les tailles, de la plus petite à la plus grande
     const ORDRE_TAILLES = ["Très petit (XS)", "Petit (S)", "Moyen (M)", "Grand (L)", "Très grand (XL)", "Très très grand (XXL)", "Taille unique"];
@@ -1872,7 +1881,16 @@ module.exports = QRCode;
     function afficherBoutique() {
       const rayon = document.getElementById("filtreRayon").value, type = document.getElementById("filtreType").value, taille = document.getElementById("filtreTaille").value, dispo = document.getElementById("filtreDispo").checked;
       const liste = tous.filter(function (a) { return (!rayon || rayonTaille(a.rayon) === rayon) && (!type || a.type === type) && (!taille || a.taille === taille) && (!dispo || a.statut === "dispo"); });
-      document.getElementById("catalogue").innerHTML = liste.length ? liste.map(function (a) {
+      document.getElementById("catalogue").innerHTML = liste.length ? liste.map(htmlArticle).join("") : '<div class="w3-container"><p>Aucun article pour ces filtres. Reviens bientôt, de nouveaux dons arrivent chaque semaine!</p></div>';
+    }
+    // Nouveautés : les derniers articles ajoutés qui sont encore disponibles
+    const NB_NOUVEAUTES = 12;
+    function afficherNouveautes() {
+      const liste = tous.filter(function (a) { return a.statut === "dispo"; }).slice(0, NB_NOUVEAUTES);
+      document.getElementById("catalogueNouveautes").innerHTML = liste.length ? liste.map(htmlArticle).join("") : '<div class="w3-container"><p>Aucune nouveauté pour le moment. Reviens bientôt, de nouveaux dons arrivent chaque semaine!</p></div>';
+    }
+    // La fiche d'un article (Boutique et Nouveautés)
+    function htmlArticle(a) {
         let statut, bouton;
         if (a.statut === "dispo") { statut = '<span class="w3-tag w3-round w3-sauge">Disponible</span>'; bouton = '<button class="w3-button w3-foret w3-round w3-block" data-reserver="' + echapper(a.id) + '">Réserver</button>'; }
         else if (a.statut === "reserve") { statut = '<span class="w3-tag w3-round w3-amber">Réservé jusqu\'au ' + echapper(a.jusqua) + "</span>"; bouton = '<button class="w3-button w3-light-grey w3-round w3-block" disabled>Réservé</button>'; }
@@ -1881,13 +1899,13 @@ module.exports = QRCode;
         return '<div class="w3-third w3-margin-bottom"><div class="w3-card w3-white w3-round-large" style="overflow: hidden;">' + photo +
           '<div class="w3-container w3-padding"><div style="display: flex; justify-content: space-between; gap: 8px;"><b>' + echapper(a.nom) + '</b><span class="jetons">' + (a.prixInitial ? '<s class="w3-text-grey" style="font-weight: 500;">' + a.prixInitial + "</s> " : "") + pluriel(a.prix, "jeton") + "</span></div>" + (a.prixInitial ? '<span class="w3-tag w3-round w3-amber w3-small" style="margin-top: 4px;">En solde · Dernière chance</span>' : "") +
            '<p class="w3-small" style="margin: 4px 0 10px;">nº ' + echapper(a.id) + " · " + echapper(rayonTaille(a.rayon)) + " · " + echapper(a.taille) + " · " + echapper(a.etat) + " · " + statut + "</p>" + bouton + "</div></div></div>";
-      }).join("") : '<div class="w3-container"><p>Aucun article pour ces filtres. Reviens bientôt, de nouveaux dons arrivent chaque semaine!</p></div>';
     }
     ["filtreRayon", "filtreType", "filtreTaille", "filtreDispo"].forEach(function (id) { document.getElementById(id).addEventListener("change", afficherBoutique); });
 
     // ---------- Réserver ----------
     let choisi = null;
-    document.getElementById("catalogue").addEventListener("click", function (e) {
+    ["catalogue", "catalogueNouveautes"].forEach(function (id) { document.getElementById(id).addEventListener("click", ouvrirReservation); });
+    function ouvrirReservation(e) {
       const b = e.target.closest("[data-reserver]");
       if (!b) return;
       choisi = tous.find(function (a) { return String(a.id) === b.dataset.reserver; });
@@ -1898,7 +1916,7 @@ module.exports = QRCode;
       document.getElementById("btnReserver").style.display = "";
       document.getElementById("modal").style.display = "block";
       document.getElementById("codeReserver").focus();
-    });
+    }
     document.getElementById("fermer").addEventListener("click", function () { document.getElementById("modal").style.display = "none"; });
     document.getElementById("formReserver").addEventListener("submit", async function (e) {
       e.preventDefault();
@@ -2412,7 +2430,7 @@ module.exports = QRCode;
         document.querySelectorAll("[data-onglet]").forEach(function (x) { x.classList.remove("actif"); });
         document.getElementById(b.dataset.onglet).style.display = "block";
         b.classList.add("actif");
-        if (b.dataset.onglet === "boutique") chargerBoutique();
+        if (b.dataset.onglet === "boutique" || b.dataset.onglet === "nouveautes") chargerBoutique();
         if (b.dataset.onglet === "equipe" && mdp) afficherEquipe();
       });
     });
