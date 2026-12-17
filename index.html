@@ -220,6 +220,10 @@
                 <div class="w3-half"><label for="artNom">Nom (facultatif)</label>
                   <input class="w3-input w3-border w3-round" id="artNom" placeholder="Ex. : Chandail gris"></div>
               </div>
+              <div class="w3-row-padding" style="margin: 8px -8px 0;">
+                <div class="w3-half"><label for="artCoupe">Coupe (facultatif)</label>
+                  <select class="w3-select w3-border w3-round" id="artCoupe"><option value="">Non précisée</option><option value="coupe femme">Femme</option><option value="coupe homme">Homme</option><option value="unisexe">Unisexe</option></select></div>
+              </div>
               <button class="w3-button w3-foret w3-round w3-block w3-margin-top" type="submit" style="padding: 14px; font-size: 18px;">3. Mettre en boutique</button>
               <p id="msgArticle"></p>
             </form>
@@ -1880,12 +1884,19 @@ module.exports = QRCode;
     }
     // Les tailles, de la plus petite à la plus grande
     const ORDRE_TAILLES = ["Très petit (XS)", "Petit (S)", "Moyen (M)", "Grand (L)", "Très grand (XL)", "Très très grand (XXL)", "Taille unique"];
-    function rangTaille(t) { const i = ORDRE_TAILLES.indexOf(t); return i === -1 ? 99 : i; }
+    // Pointures américaines, de 4 à 14, avec les demies (« Pointure 7,5 »)
+    const POINTURES = Array.from({ length: 21 }, function (_, i) { return "Pointure " + String(4 + i / 2).replace(".", ","); });
+    function rangTaille(t) {
+      const i = ORDRE_TAILLES.indexOf(t), p = /^Pointure (\d+(?:,5)?)$/.exec(t || "");
+      return p ? 10 + Number(p[1].replace(",", ".")) : i === -1 ? 99 : i;   // les pointures viennent après les tailles de vêtements
+    }
     function remplirFiltre(id, valeurs) {
       const s = document.getElementById(id), choisi = s.value, premier = s.options[0].outerHTML;
       s.innerHTML = premier + [...new Set(valeurs)].filter(Boolean).sort(function (a, b) { return rangTaille(a) - rangTaille(b) || String(a).localeCompare(b); }).map(function (v) { return "<option>" + echapper(v) + "</option>"; }).join("");
       s.value = choisi;
     }
+    // La coupe (facultative) est écrite à la fin du nom : « Jeans (coupe femme) », « Converse (coupe homme) », « Chandail (unisexe) »
+    function coupeDe(nom) { const m = /\((?:coupe )?(femme|homme|unisexe)\)\s*$/i.exec(nom || ""); return m ? m[1].toLowerCase() : ""; }
     function afficherBoutique() {
       const rayon = document.getElementById("filtreRayon").value, type = document.getElementById("filtreType").value, taille = document.getElementById("filtreTaille").value, dispo = document.getElementById("filtreDispo").checked;
       const liste = tous.filter(function (a) { return (!rayon || rayonTaille(a.rayon) === rayon) && (!type || a.type === type) && (!taille || a.taille === taille) && (!dispo || a.statut === "dispo"); });
@@ -2410,8 +2421,9 @@ module.exports = QRCode;
       if (!photoPrete) { msg.textContent = "Ajoute une photo d'abord."; return; }
       const type = document.getElementById("artType").value, taille = document.getElementById("artTaille").value;
       const nom = document.getElementById("artNom").value.trim() || (type + " · " + taille);   // nom automatique si vide
+      const coupe = document.getElementById("artCoupe").value;
       const r = await equipe("article", {
-        nom: nom, rayon: document.getElementById("artRayon").value, type: type, taille: taille,
+        nom: coupe && !coupeDe(nom) ? nom + " (" + coupe + ")" : nom, rayon: document.getElementById("artRayon").value, type: type, taille: taille,
         etat: document.getElementById("artEtat").value, prix: document.getElementById("artPrix").value, photo: photoPrete
       });
       if (!r.ok) { msg.textContent = r.msg; return; }
@@ -2428,7 +2440,7 @@ module.exports = QRCode;
     });
     document.getElementById("btnAutreArticle").addEventListener("click", function () {
       const f = document.getElementById("formArticle");
-      f.reset(); photoPrete = ""; document.getElementById("artApercu").style.display = "none";
+      f.reset(); ajusterTailles(); photoPrete = ""; document.getElementById("artApercu").style.display = "none";
       document.querySelector('label[for="artPhoto"]').textContent = "1. Prendre la photo";
       document.getElementById("artPrix").value = 2;
       document.getElementById("confirmArticle").style.display = "none"; f.style.display = "block";
@@ -2437,7 +2449,21 @@ module.exports = QRCode;
     // Prix automatique : 4 jetons pour un manteau ou des chaussures, sinon 2
     document.getElementById("artType").addEventListener("change", function () {
       document.getElementById("artPrix").value = (this.value === "Manteau" || this.value === "Chaussures") ? 4 : 2;
+      ajusterTailles();
     });
+    // Le menu « Taille » montre des pointures pour les chaussures, sinon les tailles de vêtements
+    const TAILLES_VETEMENTS = document.getElementById("artTaille").innerHTML;
+    let menuPointures = false;
+    function ajusterTailles() {
+      const chaussures = document.getElementById("artType").value === "Chaussures";
+      if (chaussures === menuPointures) return;   // garder la taille déjà choisie
+      menuPointures = chaussures;
+      document.getElementById("artTaille").innerHTML = chaussures
+        ? '<option value="">Choisis la pointure…</option>' + POINTURES.map(function (t) { return "<option>" + t + "</option>"; }).join("")
+        : TAILLES_VETEMENTS;
+      document.getElementById("artTaille").required = chaussures;
+      document.querySelector('label[for="artTaille"]').textContent = chaussures ? "Pointure (US)" : "Taille";
+    }
 
     document.getElementById("avancer").addEventListener("click", async function () { await equipe("avancer"); afficherEquipe(); chargerBoutique(); });
     document.getElementById("reinit").addEventListener("click", async function () { D = await demoDepart(); memoire.setItem("esmode-demo-v13", JSON.stringify(D)); afficherEquipe(); chargerBoutique(); });
