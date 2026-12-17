@@ -25,6 +25,7 @@
     .defile-carte:hover { box-shadow: 0 4px 12px rgba(0,0,0,.28); }
     .defile-carte:focus-visible { outline: 3px solid #2F6B3F; outline-offset: 2px; }
     .defile-tag { position: absolute; top: 8px; left: 8px; background: #2F6B3F; color: #fff; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
+    .defile-tag.solde { background: #FFC107; color: #1E2B22; }
     .defile-nom { font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .defile-fleche { width: 44px; height: 44px; border: 1px solid #2F6B3F; border-radius: 50%; background: #fff; color: #2F6B3F; font-size: 20px; cursor: pointer; }
     @media (min-width: 601px) { .defile-carte { flex-basis: 210px; } }
@@ -82,6 +83,14 @@
           <div><button class="defile-fleche" type="button" data-defile="-1" aria-label="Nouveautés précédentes">‹</button> <button class="defile-fleche" type="button" data-defile="1" aria-label="Nouveautés suivantes">›</button></div>
         </div>
         <div class="defile" id="catalogueNouveautes"></div>
+      </div>
+      <div id="soldes" style="display: none; margin: 8px 0 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 class="w3-text-foret" style="margin: 0;">🏷️ En solde</h2>
+          <div><button class="defile-fleche" type="button" data-defile="-1" aria-label="Soldes précédents">‹</button> <button class="defile-fleche" type="button" data-defile="1" aria-label="Soldes suivants">›</button></div>
+        </div>
+        <p style="margin: 0 0 6px;">À moitié prix : dernière chance avant qu'ils quittent la boutique!</p>
+        <div class="defile" id="catalogueSoldes"></div>
       </div>
       <div class="w3-panel w3-pale-green w3-leftbar w3-border-green w3-round" style="padding: 10px 14px; margin: 8px 0 16px;">
         <b>👕 Dépôt de vêtements :</b> le <b>mercredi matin seulement</b>, à l'entrée de l'école. Apporte ta carte ou celle de ta famille pour recevoir tes jetons.<br><b>🛍️ Récupération des articles réservés :</b> <b>tous les jours</b>, à la fin de la journée, au local 204.
@@ -1902,20 +1911,27 @@ module.exports = QRCode;
       const liste = tous.filter(function (a) { return (!rayon || rayonTaille(a.rayon) === rayon) && (!type || a.type === type) && (!taille || a.taille === taille) && (!dispo || a.statut === "dispo"); });
       document.getElementById("catalogue").innerHTML = liste.length ? liste.map(htmlArticle).join("") : '<div class="w3-container"><p>Aucun article pour ces filtres. Reviens bientôt, de nouveaux dons arrivent chaque semaine!</p></div>';
     }
-    // Nouveautés : les derniers articles ajoutés qui sont encore disponibles
+    // Nouveautés : les derniers articles ajoutés (pas en solde) qui sont encore disponibles
+    // En solde : les articles à prix réduit après 4 semaines, les plus anciens d'abord (retirés après 6 semaines)
     const NB_NOUVEAUTES = 12;
     function afficherNouveautes() {
-      const liste = tous.filter(function (a) { return a.statut === "dispo"; }).slice(0, NB_NOUVEAUTES);
-      document.getElementById("nouveautes").style.display = liste.length ? "block" : "none";
-      document.getElementById("catalogueNouveautes").innerHTML = liste.map(function (a) {
-        const photo = a.photo ? '<img class="photo" src="' + echapper(String(a.photo).replace("sz=w1000", "sz=w500")) + '" alt="">' : '<span class="photo"></span>';
-        return '<button type="button" class="defile-carte" data-reserver="' + echapper(a.id) + '">' + photo + '<span class="defile-tag">Nouveau</span>' +
-          '<span style="display: block; padding: 8px 10px 10px;"><span class="defile-nom">' + echapper(a.nom) + '</span><span class="w3-small" style="display: block; margin: 2px 0;">' + echapper(a.taille) + '</span><span class="jetons">' + pluriel(a.prix, "jeton") + "</span></span></button>";
+      const dispos = tous.filter(function (a) { return a.statut === "dispo"; });
+      remplirRangee("nouveautes", "catalogueNouveautes", dispos.filter(function (a) { return !a.prixInitial; }).slice(0, NB_NOUVEAUTES), '<span class="defile-tag">Nouveau</span>');
+      remplirRangee("soldes", "catalogueSoldes", dispos.filter(function (a) { return a.prixInitial; }).reverse(), '<span class="defile-tag solde">En solde</span>');
+    }
+    // Remplit une rangée à faire défiler ; la section disparaît quand elle est vide
+    function remplirRangee(idSection, idRangee, liste, etiquette) {
+      document.getElementById(idSection).style.display = liste.length ? "block" : "none";
+      document.getElementById(idRangee).innerHTML = liste.map(function (a) {
+        const photo = a.photo ? '<img class="photo" loading="lazy" src="' + echapper(String(a.photo).replace("sz=w1000", "sz=w500")) + '" alt="">' : '<span class="photo"></span>';
+        return '<button type="button" class="defile-carte" data-reserver="' + echapper(a.id) + '">' + photo + etiquette +
+          '<span style="display: block; padding: 8px 10px 10px;"><span class="defile-nom">' + echapper(a.nom) + '</span><span class="w3-small" style="display: block; margin: 2px 0;">' + echapper(a.taille) + '</span><span class="jetons">' +
+          (a.prixInitial ? '<s class="w3-text-grey" style="font-weight: 500;">' + echapper(a.prixInitial) + "</s> " : "") + pluriel(a.prix, "jeton") + "</span></span></button>";
       }).join("");
     }
     document.querySelectorAll("[data-defile]").forEach(function (b) {
       b.addEventListener("click", function () {
-        const rangee = document.getElementById("catalogueNouveautes");
+        const rangee = b.closest("#nouveautes, #soldes").querySelector(".defile");
         rangee.scrollBy({ left: Number(b.dataset.defile) * rangee.clientWidth * 0.8, behavior: "smooth" });
       });
     });
@@ -1934,7 +1950,7 @@ module.exports = QRCode;
 
     // ---------- Réserver ----------
     let choisi = null;
-    ["catalogue", "catalogueNouveautes"].forEach(function (id) { document.getElementById(id).addEventListener("click", ouvrirReservation); });
+    ["catalogue", "catalogueNouveautes", "catalogueSoldes"].forEach(function (id) { document.getElementById(id).addEventListener("click", ouvrirReservation); });
     function ouvrirReservation(e) {
       const b = e.target.closest("[data-reserver]");
       if (!b) return;
