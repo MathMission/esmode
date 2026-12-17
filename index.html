@@ -1855,7 +1855,8 @@ module.exports = QRCode;
     async function chargerBoutique() {
       const r = await appelServeur(null);
       if (!r.ok) { document.getElementById("catalogue").innerHTML = '<div class="w3-container">' + boite("erreur", echapper(r.msg)) + "</div>"; return; }
-      tous = r.articles;
+      // Les plus récents d'abord : le numéro d'article augmente à chaque ajout
+      tous = r.articles.slice().sort(function (x, y) { return Number(y.id) - Number(x.id); });
       remplirFiltre("filtreType", tous.map(function (a) { return a.type; }));
       remplirFiltre("filtreTaille", tous.map(function (a) { return a.taille; }));
       afficherBoutique();
