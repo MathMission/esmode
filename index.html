@@ -19,6 +19,15 @@
     .w3-border-foret { border-color: #2F6B3F !important; }
     .w3-bar .w3-button.actif { background: #FFFFFF !important; color: #2F6B3F !important; }
     .photo { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #EAF3E6; }
+    /* Nouveautés : rangée à faire défiler */
+    .defile { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 12px; -webkit-overflow-scrolling: touch; }
+    .defile-carte { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; flex: 0 0 160px; scroll-snap-align: start; position: relative; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.16); }
+    .defile-carte:hover { box-shadow: 0 4px 12px rgba(0,0,0,.28); }
+    .defile-carte:focus-visible { outline: 3px solid #2F6B3F; outline-offset: 2px; }
+    .defile-tag { position: absolute; top: 8px; left: 8px; background: #2F6B3F; color: #fff; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
+    .defile-nom { font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .defile-fleche { width: 44px; height: 44px; border: 1px solid #2F6B3F; border-radius: 50%; background: #fff; color: #2F6B3F; font-size: 20px; cursor: pointer; }
+    @media (min-width: 601px) { .defile-carte { flex-basis: 210px; } }
     .jetons { font-weight: 800; color: #2F6B3F; white-space: nowrap; }
     .w3-button, .w3-input, .w3-select { min-height: 44px; }
     code { background: #EAF3E6; padding: 2px 6px; border-radius: 4px; }
@@ -55,7 +64,6 @@
   <div class="w3-bar w3-foret w3-large">
     <span class="w3-bar-item logo"><b>ESMODE</b> <span class="w3-tag w3-round w3-white w3-small" style="color: #2F6B3F; font-family: Nunito, sans-serif; font-weight: 800; vertical-align: middle;">BÊTA</span></span>
     <button class="w3-bar-item w3-button actif" data-onglet="boutique">Boutique</button>
-    <button class="w3-bar-item w3-button" data-onglet="nouveautes">Nouveautés</button>
     <button class="w3-bar-item w3-button" data-onglet="carte">Ma carte</button>
     <button class="w3-bar-item w3-button" data-onglet="reservations">Mes réservations</button>
     <button class="w3-bar-item w3-button" data-onglet="equipe">Équipe</button>
@@ -68,6 +76,13 @@
     <section id="boutique" class="onglet w3-container w3-padding-24">
       <h1 class="w3-text-foret" style="margin: 0;">La friperie écolo de l'ESMO</h1>
       <p style="margin-top: 4px;">Des vêtements donnés par la communauté ESMO, pour la communauté ESMO : élèves et familles. On paie en jetons, pas en argent.</p>
+      <div id="nouveautes" style="display: none; margin: 8px 0 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <h2 class="w3-text-foret" style="margin: 0;">✨ Nouveautés</h2>
+          <div><button class="defile-fleche" type="button" data-defile="-1" aria-label="Nouveautés précédentes">‹</button> <button class="defile-fleche" type="button" data-defile="1" aria-label="Nouveautés suivantes">›</button></div>
+        </div>
+        <div class="defile" id="catalogueNouveautes"></div>
+      </div>
       <div class="w3-panel w3-pale-green w3-leftbar w3-border-green w3-round" style="padding: 10px 14px; margin: 8px 0 16px;">
         <b>👕 Dépôt de vêtements :</b> le <b>mercredi matin seulement</b>, à l'entrée de l'école. Apporte ta carte ou celle de ta famille pour recevoir tes jetons.<br><b>🛍️ Récupération des articles réservés :</b> <b>tous les jours</b>, à la fin de la journée, au local 204.
       </div>
@@ -82,13 +97,6 @@
           <label><input class="w3-check" type="checkbox" id="filtreDispo" checked> Seulement les disponibles</label></div>
       </div>
       <div class="w3-row-padding w3-margin-top" style="margin: 0 -8px;" id="catalogue"><p class="w3-container">Chargement de la boutique…</p></div>
-    </section>
-
-    <!-- ===== NOUVEAUTÉS ===== -->
-    <section id="nouveautes" class="onglet w3-container w3-padding-24" style="display: none;">
-      <h2 class="w3-text-foret" style="margin: 0;">Nouveautés</h2>
-      <p style="margin-top: 4px;">Les derniers articles arrivés à la friperie, encore disponibles.</p>
-      <div class="w3-row-padding w3-margin-top" style="margin: 0 -8px;" id="catalogueNouveautes"><p class="w3-container">Chargement des nouveautés…</p></div>
     </section>
 
     <!-- ===== MA CARTE ===== -->
@@ -1862,7 +1870,7 @@ module.exports = QRCode;
     let tous = [];
     async function chargerBoutique() {
       const r = await appelServeur(null);
-      if (!r.ok) { document.getElementById("catalogue").innerHTML = document.getElementById("catalogueNouveautes").innerHTML = '<div class="w3-container">' + boite("erreur", echapper(r.msg)) + "</div>"; return; }
+      if (!r.ok) { document.getElementById("catalogue").innerHTML = '<div class="w3-container">' + boite("erreur", echapper(r.msg)) + "</div>"; return; }
       // Les plus récents d'abord : le numéro d'article augmente à chaque ajout
       tous = r.articles.slice().sort(function (x, y) { return Number(y.id) - Number(x.id); });
       remplirFiltre("filtreType", tous.map(function (a) { return a.type; }));
@@ -1887,9 +1895,20 @@ module.exports = QRCode;
     const NB_NOUVEAUTES = 12;
     function afficherNouveautes() {
       const liste = tous.filter(function (a) { return a.statut === "dispo"; }).slice(0, NB_NOUVEAUTES);
-      document.getElementById("catalogueNouveautes").innerHTML = liste.length ? liste.map(htmlArticle).join("") : '<div class="w3-container"><p>Aucune nouveauté pour le moment. Reviens bientôt, de nouveaux dons arrivent chaque semaine!</p></div>';
+      document.getElementById("nouveautes").style.display = liste.length ? "block" : "none";
+      document.getElementById("catalogueNouveautes").innerHTML = liste.map(function (a) {
+        const photo = a.photo ? '<img class="photo" src="' + echapper(String(a.photo).replace("sz=w1000", "sz=w500")) + '" alt="">' : '<span class="photo"></span>';
+        return '<button type="button" class="defile-carte" data-reserver="' + echapper(a.id) + '">' + photo + '<span class="defile-tag">Nouveau</span>' +
+          '<span style="display: block; padding: 8px 10px 10px;"><span class="defile-nom">' + echapper(a.nom) + '</span><span class="w3-small" style="display: block; margin: 2px 0;">' + echapper(a.taille) + '</span><span class="jetons">' + pluriel(a.prix, "jeton") + "</span></span></button>";
+      }).join("");
     }
-    // La fiche d'un article (Boutique et Nouveautés)
+    document.querySelectorAll("[data-defile]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const rangee = document.getElementById("catalogueNouveautes");
+        rangee.scrollBy({ left: Number(b.dataset.defile) * rangee.clientWidth * 0.8, behavior: "smooth" });
+      });
+    });
+    // La fiche d'un article dans la boutique
     function htmlArticle(a) {
         let statut, bouton;
         if (a.statut === "dispo") { statut = '<span class="w3-tag w3-round w3-sauge">Disponible</span>'; bouton = '<button class="w3-button w3-foret w3-round w3-block" data-reserver="' + echapper(a.id) + '">Réserver</button>'; }
@@ -2430,7 +2449,7 @@ module.exports = QRCode;
         document.querySelectorAll("[data-onglet]").forEach(function (x) { x.classList.remove("actif"); });
         document.getElementById(b.dataset.onglet).style.display = "block";
         b.classList.add("actif");
-        if (b.dataset.onglet === "boutique" || b.dataset.onglet === "nouveautes") chargerBoutique();
+        if (b.dataset.onglet === "boutique") chargerBoutique();
         if (b.dataset.onglet === "equipe" && mdp) afficherEquipe();
       });
     });
